@@ -1,0 +1,20 @@
+{% from "partials/button.html" import button %}
+<aside class="paper-panel" id="answer-source" aria-labelledby="source-title">
+  <h2 id="source-title">{{ 'Исходный слайд' if source_reader else 'Источник ответа' }}</h2>
+  <div class="source-reference">
+    <p class="caption">{{ source.file_name }} · страница {{ source.page }}</p>
+    {% if source_reader %}
+      {% if source.note | default('') %}<p>{{ source.note }}</p>{% endif %}
+      {{ button('Открыть PDF', href=source.pdf_path, id='open-pdf', icon='↗', external=true) }}
+    {% else %}
+      <h3>{{ source.title }}</h3>
+      {% if source.quote %}
+        <blockquote>
+          {% for line in source.quote %}«{{ line }}»{% if not loop.last %}<br>{% endif %}{% endfor %}
+        </blockquote>
+      {% endif %}
+      {% if source.quote_note | default('') %}<p class="caption">{{ source.quote_note }}</p>{% endif %}
+      {{ button('Проверить цитату', href=source_href | default('/pages/source.html'), id='verify-source', icon='→') }}
+    {% endif %}
+  </div>
+</aside>

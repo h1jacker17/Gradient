@@ -1,0 +1,24 @@
+{% extends "partials/layout.html" %}
+{% set page = 'source' %}
+{% set source = example.source if demo and source is not defined else source %}
+{% block title %}Опора — источник{% endblock %}
+{% block content %}
+  <div class="page-intro source-intro">
+    <a id="back-to-answer" class="text-button" href="{{ back_url | default('/pages/result.html#verify-source') }}">← К ответу</a>
+    <h1>{{ source.title }}</h1>
+    <p>{{ source.lecture }}, страница {{ source.page }}.</p>
+  </div>
+  <div class="work-grid">
+    <article aria-labelledby="transcript-title">
+      <h2 id="transcript-title">Текст слайда</h2>
+      <ol class="transcript-list">
+        {% for item in source.sections %}
+        <li><strong>{{ item.title }}</strong><p>{{ item.description }}</p></li>
+        {% endfor %}
+      </ol>
+    </article>
+    {% with source_reader=true %}
+      {% include "partials/source-card.html" %}
+    {% endwith %}
+  </div>
+{% endblock %}

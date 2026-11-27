@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Опора — вопрос по учебным материалам</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Опора</span>
+      <span class="mode">Демонстрационный режим</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="input-view" aria-labelledby="input-title">
+      <div class="page-intro">
+        <h1 id="input-title" tabindex="-1">Задайте вопрос по учебным материалам</h1>
+        <p>Добавьте лекцию или методичку. Ответ можно сверить с исходной страницей.</p>
+      </div>
+
+      <div class="work-grid">
+        <form id="question-form" class="form-panel" novalidate>
+          <div class="field">
+            <h2>Учебный материал</h2>
+            <div class="file-box">
+              <span class="file-icon" aria-hidden="true"></span>
+              <div class="file-info">
+                <strong id="file-name">Файл не выбран</strong>
+                <span id="file-detail" class="muted">PDF с текстом или TXT</span>
+              </div>
+              <input id="material" type="file" accept=".pdf,.txt" tabindex="-1" hidden>
+              <button type="button" class="button button-secondary" id="browse-file">Выбрать файл</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="question" class="field-label">Вопрос</label>
+            <textarea id="question" name="question" rows="3" placeholder="Что хотите узнать из материала?" maxlength="500"></textarea>
+            <button type="button" id="fill-question" class="text-button">Подставить вопрос о первой практике</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="ask" class="button button-primary">Найти ответ <span aria-hidden="true">→</span></button>
+            <p id="form-error" class="notice" role="status" hidden></p>
+          </div>
+        </form>
+
+        <aside class="example-panel" aria-labelledby="example-title">
+          <h2 id="example-title">Пример материала</h2>
+          <div class="example-document">
+            <p class="source-type">PDF · лекция 01</p>
+            <h3>Разработка интерфейсов</h3>
+            <p>Слайды первой практики с заданием и чек-листом разбора.</p>
+            <button type="button" id="use-example" class="button button-secondary">Использовать пример <span aria-hidden="true">↗</span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="result-view" aria-labelledby="asked-question" hidden>
+      <div class="page-intro result-intro">
+        <button type="button" id="back-to-form" class="text-button">← К вопросу</button>
+        <h1 id="asked-question" tabindex="-1"></h1>
+      </div>
+
+      <div id="answer-content" class="work-grid">
+        <section class="answer-panel" aria-labelledby="answer-title">
+          <h2 id="answer-title">В отчёт входят шесть разделов</h2>
+          <ol id="answer-items">
+            <li>Пользователь и задача</li>
+            <li>Основной сценарий</li>
+            <li>Результат модели</li>
+            <li>Ошибки и пустые состояния</li>
+            <li>Бренд</li>
+            <li>Выводы</li>
+          </ol>
+          <p class="demo-caption">Демонстрационный ответ по материалам лекции.</p>
+        </section>
+        <aside class="source-panel" aria-labelledby="source-title">
+          <h2 id="source-title">Источник ответа</h2>
+          <div class="source-reference">
+            <p class="source-type">Лекция 01 · страница 47</p>
+            <h3>Чек-лист разбора</h3>
+            <p>«Пользователь и задача», «Основной сценарий», «Результат модели»…</p>
+            <button type="button" id="verify-source" class="button button-primary">Проверить цитату <span aria-hidden="true">→</span></button>
+          </div>
+        </aside>
+      </div>
+
+      <section id="no-answer" class="answer-panel" aria-labelledby="no-answer-title" hidden>
+        <h2 id="no-answer-title">В материалах нет ответа на этот вопрос</h2>
+        <p>Для демонстрации подготовлен вопрос о составе отчёта. Уточните вопрос или выберите другой материал.</p>
+        <p class="demo-caption">Демонстрационный ответ.</p>
+        <button type="button" id="refine-question" class="button button-primary">Уточнить вопрос <span aria-hidden="true">→</span></button>
+      </section>
+    </section>
+
+    <section id="source-view" aria-labelledby="document-title" hidden>
+      <div class="page-intro result-intro">
+        <button type="button" id="back-to-answer" class="text-button">← К ответу</button>
+        <h1 id="document-title" tabindex="-1">Чек-лист разбора</h1>
+        <p>«Разработка интерфейсов», лекция 1, страница 47.</p>
+      </div>
+
+      <div class="work-grid">
+        <article class="transcript" aria-labelledby="transcript-title">
+          <h2 id="transcript-title">Фрагмент лекции</h2>
+          <ol class="transcript-list">
+            <li><strong>Пользователь и задача</strong><p>Кто пользуется, какую проблему решает продукт, в какой ситуации его открывают.</p></li>
+            <li><strong>Основной сценарий</strong><p>Сколько шагов, где пришлось задуматься, что видно, пока модель работает.</p></li>
+            <li><strong>Результат модели</strong><p>Уверенность, объяснение, что делать с ошибкой, обратная связь, ограничения.</p></li>
+            <li><strong>Ошибки и пустые состояния</strong><p>Ерунда на входе, не тот файл, пропал интернет, первый вход.</p></li>
+            <li><strong>Бренд</strong><p>Пять слов, метафора, совпадает ли голос интерфейса и голос модели.</p></li>
+            <li><strong>Выводы</strong><p>Общие паттерны, уникальные фишки, что мешает, что возьмёте себе.</p></li>
+          </ol>
+        </article>
+        <aside class="source-panel" aria-labelledby="original-title">
+          <h2 id="original-title">Исходный слайд</h2>
+          <div class="source-reference">
+            <p class="source-type">lec01.pdf · страница 47</p>
+            <p>В PDF-фрагменте сохранены страницы 46 и 47 исходной лекции.</p>
+            <a id="open-pdf" class="button button-primary" href="../assets/lec01-practice-1.pdf#page=2" target="_blank" rel="noopener">Открыть PDF <span aria-hidden="true">↗</span></a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">Опора <span aria-hidden="true">/</span> Команда Gradient</footer>
+</body>
+</html>

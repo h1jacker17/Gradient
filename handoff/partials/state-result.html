@@ -1,0 +1,11 @@
+{% from "partials/model-result.html" import model_result %}
+{% set current_answer = example.answer if demo and answer is not defined else answer %}
+{% set current_source = example.source if demo and source is not defined else source | default(none) %}
+<div class="work-grid" data-result-state="success">
+  {{ model_result(current_answer, heading_tag | default('h1'), 'Демонстрационный ответ' if demo else '') }}
+  {% if current_source %}
+    {% with source=current_source, source_reader=false %}
+      {% include "partials/source-card.html" %}
+    {% endwith %}
+  {% endif %}
+</div>

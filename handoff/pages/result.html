@@ -1,0 +1,29 @@
+{% extends "partials/layout.html" %}
+{% set page = 'result' %}
+{% set request_data = request_data | default(none) %}
+{% set preview = preview | default(false) %}
+{% block title %}Опора — ответ{% endblock %}
+{% block scripts %}{% if demo and not preview %}<script type="module" src="/static/js/result.js"></script>{% endif %}{% endblock %}
+{% block content %}
+  <div class="result-context">
+    <a id="back-to-form" class="text-button" href="/pages/input.html#question">← К вопросу</a>
+    <div class="result-question" id="result-request"{% if not request_data %} hidden{% endif %}>
+      <p class="caption">Ваш вопрос</p>
+      <p id="asked-question">{{ request_data.question if request_data else '' }}</p>
+      <p id="asked-file" class="caption">{{ request_data.file_name if request_data else '' }}</p>
+    </div>
+  </div>
+  <div id="result-slot">
+    {% if preview %}
+      {% include "partials/state-result.html" %}
+    {% else %}
+      {% include active_state_template | default("partials/state-empty.html") %}
+    {% endif %}
+  </div>
+  {% if demo and not preview %}
+  <template id="fragment-empty">{% include "partials/state-empty.html" %}</template>
+  <template id="fragment-loading">{% include "partials/state-loading.html" %}</template>
+  <template id="fragment-error">{% include "partials/state-error.html" %}</template>
+  <template id="fragment-success">{% include "partials/state-result.html" %}</template>
+  {% endif %}
+{% endblock %}

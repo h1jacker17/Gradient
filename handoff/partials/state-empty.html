@@ -1,0 +1,7 @@
+{% from "partials/button.html" import button %}
+{% set heading = heading_tag | default('h1') %}
+<section class="result result-state" data-result-state="empty" aria-labelledby="empty-title">
+  <{{ heading }} id="empty-title" class="state-heading" tabindex="-1">{{ empty_title | default('Здесь появится ответ') }}</{{ heading }}>
+  <p class="result__description" id="empty-description">{{ empty_description | default('Выберите учебный материал и задайте по нему вопрос. Здесь можно будет прочитать ответ и проверить источник.') }}</p>
+  {{ button(empty_action | default('Задать вопрос'), href='/pages/input.html#question', id='empty-action', icon='→') }}
+</section>

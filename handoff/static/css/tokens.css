@@ -1,0 +1,62 @@
+:root {
+  /* Цвета поверхностей, текста и интерактивных состояний */
+  --color-canvas: #f8f6ef;
+  --color-surface: #fffdf8;
+  --color-paper: #efebe2;
+  --color-ink: #252b28;
+  --color-muted: #545951;
+  --color-line: #d3cec2;
+  --color-control: #7b7e73;
+  --color-accent: #175c4c;
+  --color-accent-hover: #104638;
+  --color-error: #7a392f;
+  --color-on-accent: var(--color-surface);
+  --color-focus: var(--color-ink);
+
+  /* Шаг 4 px при корневом размере 16 px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-28: 7rem;
+
+  --radius-icon: 0.125rem;
+  --radius-control: var(--space-1);
+  --radius-round: 50%;
+
+  --family-heading: Georgia, "Times New Roman", serif;
+  --family-text: "Segoe UI", Tahoma, sans-serif;
+  --font-display: 400 3.5rem/3.75rem var(--family-heading);
+  --font-heading: 400 1.5rem/2rem var(--family-heading);
+  --font-body: 400 1rem/1.5rem var(--family-text);
+  --font-caption: 400 0.875rem/1.25rem var(--family-text);
+  --weight-strong: 600;
+  --tracking-display: -0.035em;
+
+  --stroke: 1px;
+  --stroke-strong: 2px;
+  --size-control: 2.75rem;
+  --size-heading-row: 4.5rem;
+  --size-question: 6rem;
+  --size-file-icon: 1.75rem;
+  --size-spinner: var(--space-4);
+  --motion-spin: 0.8s;
+  --layout-width: 77rem;
+  --layout-reader: 45rem;
+  --layout-list: 39rem;
+  --measure-display: 22ch;
+  --measure-body: 58ch;
+}
+
+@media (max-width: 960px) {
+  :root { --font-display: 400 2.75rem/3.25rem var(--family-heading); }
+}
+
+@media (max-width: 480px) {
+  :root { --font-display: 400 2.25rem/2.75rem var(--family-heading); }
+}

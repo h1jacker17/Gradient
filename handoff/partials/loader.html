@@ -1,0 +1,7 @@
+{% macro spinner(hidden=false) -%}
+<span class="spinner" aria-hidden="true"{% if hidden %} hidden{% endif %}></span>
+{%- endmacro %}
+
+{% macro loader(text) -%}
+<p class="result__description loader" role="status">{{ spinner() }}<span>{{ text }}</span></p>
+{%- endmacro %}

@@ -1,0 +1,8 @@
+{% macro notice(message='', title='', id='', kind='info', live=false) -%}
+<div class="notice" data-kind="{{ kind }}"{% if id %} id="{{ id }}"{% endif %}{% if live %} role="status"{% endif %}>{%- if title -%}
+  <p><strong>{{ title }}</strong></p>
+{%- endif -%}
+{%- if message -%}
+  <p>{{ message }}</p>
+{%- endif -%}</div>
+{%- endmacro %}

@@ -1,0 +1,6 @@
+<div class="field">
+  <label for="question" class="field__label">Вопрос</label>
+  <textarea id="question" name="question" class="field__input" rows="3" maxlength="500"
+    aria-describedby="form-error" placeholder="Что хотите узнать из материала?" required>{{ draft_question | default('') }}</textarea>
+  {% if demo %}<button class="text-button" type="button" id="fill-question">Подставить вопрос о первой практике</button>{% endif %}
+</div>

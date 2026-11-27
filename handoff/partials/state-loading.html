@@ -1,0 +1,7 @@
+{% from "partials/loader.html" import loader %}
+{% set heading = heading_tag | default('h1') %}
+<section class="result result-state" data-result-state="loading" aria-labelledby="loading-title"
+  {% if poll_url | default('') %}hx-get="{{ poll_url }}" hx-trigger="every 1s" hx-target="#result-slot" hx-swap="innerHTML"{% endif %}>
+  <{{ heading }} id="loading-title" class="state-heading" tabindex="-1">Готовим ответ</{{ heading }}>
+  {{ loader('Вопрос и файл сохранены. Демонстрационный ответ появится примерно через секунду.' if demo else 'Вопрос и файл сохранены. Ожидаем ответ сервиса.') }}
+</section>

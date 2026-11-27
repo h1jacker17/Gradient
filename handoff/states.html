@@ -1,0 +1,20 @@
+{% extends "partials/layout.html" %}
+{% set page = 'states' %}
+{% set gallery = true %}
+{% set heading_tag = 'h2' %}
+{% block title %}Опора — состояния результата{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <h1>Состояния результата</h1>
+    <nav class="state-links" aria-label="Состояния">
+      <a class="text-button" href="#empty-title">Пусто</a>
+      <a class="text-button" href="#loading-title">Загрузка</a>
+      <a class="text-button" href="#error-title">Ошибка</a>
+      <a class="text-button" href="#answer-title">Результат</a>
+    </nav>
+  </div>
+  <div class="state-preview">{% include "partials/state-empty.html" %}</div>
+  <div class="state-preview">{% include "partials/state-loading.html" %}</div>
+  <div class="state-preview">{% include "partials/state-error.html" %}</div>
+  <div class="state-preview">{% with source_href='/pages/source.html?from=states' %}{% include "partials/state-result.html" %}{% endwith %}</div>
+{% endblock %}
