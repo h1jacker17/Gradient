@@ -40,6 +40,7 @@ test("библиотека, клавиатура и изоляция профи�
   await page.getByText("Переименовать").click();
   await page.getByPlaceholder("Например, Ботаника").fill("Курс");
   await page.keyboard.press("Enter");
+  await expect(page.locator("dialog")).toHaveCount(0);
   await page.locator(".search input").fill("zzz");
   await expect(page.locator("article")).toHaveCount(0);
   await page.locator(".search input").fill("курс");
@@ -57,7 +58,8 @@ test("файлы, повтор ошибки и удаление", async ({ page 
     { ...txt, name: "Глава.md", buffer: Buffer.from("Ель растёт в лесу.") },
   ]);
   await expect(page.locator(".source")).toHaveCount(2);
-  await page.locator(".source input").last().uncheck();
+  await page.locator(".source input").last().click();
+  await expect(page.locator(".source input").last()).not.toBeChecked();
   let count = 0;
   await page.route("**/api/study", async (route) => {
     const passages = route.request().postDataJSON().passages;

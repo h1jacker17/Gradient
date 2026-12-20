@@ -2,8 +2,9 @@ import json
 
 import httpx
 import pytest
-from app import main, model
 from fastapi.testclient import TestClient
+
+from app import main, model
 
 client = TestClient(main.app)
 payload = {

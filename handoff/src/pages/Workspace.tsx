@@ -122,10 +122,8 @@ export default function Workspace({ book, save }: Props) {
       }
     }
     wait("");
-    if (errors.length) {
-      fail(errors.join(" "));
-      select(1);
-    } else select(1);
+    if (errors.length) fail(errors.join(" "));
+    select(1);
   }
   async function run(job: Job) {
     if (disabled) return;
@@ -162,7 +160,7 @@ export default function Workspace({ book, save }: Props) {
     if (key === "teach") {
       select(1);
       setMode("teach");
-      input.current?.focus();
+      requestAnimationFrame(() => input.current?.focus());
     } else if (key === "notes" || key === "exam") show(key);
     else void run({ mode: key, question: "" });
   }
@@ -261,7 +259,13 @@ export default function Workspace({ book, save }: Props) {
                 }
               >
                 <FileText />
-                <span>{s.name}</span>
+                <span>
+                  {s.name}
+                  <small>
+                    {s.pages ? s.pages + " стр. · " : ""}
+                    {s.active ? "В поиске" : "Исключён"}
+                  </small>
+                </span>
               </button>
               <button
                 className="icon"
@@ -288,7 +292,7 @@ export default function Workspace({ book, save }: Props) {
             >
               <PanelLeft />
             </button>
-            <h2>Чат</h2>
+            <h2>{mode === "teach" ? "Преподаватель" : "Чат по материалам"}</h2>
             <button
               className="icon collapse"
               aria-label="Панель студии"
@@ -364,6 +368,9 @@ export default function Workspace({ book, save }: Props) {
             <div ref={bottom} />
           </section>
           <div className="compose">
+            <div className="mobileNotice">
+              В Gemini уйдут вопрос и отрывки текста. Файлы хранятся в браузере.
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -429,11 +436,13 @@ export default function Workspace({ book, save }: Props) {
         </main>
         <aside className="studio" aria-label="Студия">
           <h2>Студия</h2>
+          <small>По выбранным источникам</small>
           <div className="toolList">
             {tools.map(([key, label, Icon]) => (
               <button
                 key={key}
                 disabled={disabled || (!active.length && key !== "notes")}
+                className={"tool-" + key}
                 onClick={() => studyTool(key)}
               >
                 <Icon />

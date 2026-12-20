@@ -17,6 +17,7 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
+    dialog.querySelector<HTMLElement>("input[name=name],textarea")?.focus();
     return () => dialog.close();
   }, []);
   return (
@@ -96,7 +97,7 @@ export function Citation({
     >
       <FileText />
       <span>
-        {s?.name}
+        Открыть цитату · {s?.name}
         {point.ref.page ? " · с. " + point.ref.page : ""}
       </span>
     </button>

@@ -19,6 +19,7 @@ import { Modal, Failure } from "./partials/UI";
 import Workspace from "./pages/Workspace";
 import type { Book } from "./search";
 import "@fontsource-variable/manrope";
+import "./tokens.css";
 import "./styles.css";
 import "./study.css";
 
@@ -92,8 +93,10 @@ function App() {
           title: name.trim(),
         };
         await save(item);
-        search("");
-        if (!b) location.hash = item.id;
+        if (!b) {
+          search("");
+          location.hash = item.id;
+        }
       }
       edit(undefined);
       fail("");
@@ -171,12 +174,13 @@ function App() {
             {list.length === 0 ? (
               <section className="welcome">
                 <div className="drawing" aria-hidden="true">
+                  <div className="sheet" />
                   <div className="notebook">
                     <BookOpen />
                   </div>
-                  <i />
+                  <i className="pencil" />
                 </div>
-                <h2>Первый блокнот</h2>
+                <h2>О чём будет первый блокнот?</h2>
                 <p>
                   Соберите материалы по одной теме, задайте вопрос и проверьте
                   ответ по цитатам.
