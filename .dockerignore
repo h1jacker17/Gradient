@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!app/
+!app/*.py
+!handoff/
+!handoff/package*.json
+!handoff/index.html
+!handoff/tsconfig.json
+!handoff/playwright.config.ts
+!handoff/src/
+!handoff/src/**
+!handoff/tests/
+!handoff/tests/*.ts

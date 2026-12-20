@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: opora-gradient
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: DAILY_LIMIT
+        value: "40"
+      - key: PER_IP_HOUR
+        value: "12"
