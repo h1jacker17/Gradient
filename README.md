@@ -43,6 +43,12 @@ npm.cmd run build --prefix handoff
 | PER_IP_HOUR | 12 за час на адрес |
 | PORT | Порт контейнера, локально 8080 |
 
+## Развёртывание
+
+[Создать сервис на Render из render.yaml](https://render.com/deploy?repo=https://github.com/h1jacker17/Gradient). Манифест задаёт один Docker Web Service на плане Free. Введите GEMINI_API_KEY в защищённом поле Render, проверьте выбранный тариф и подтвердите создание. Инструкция [Deploy to Render](https://render.com/docs/deploy-to-render).
+
+После запуска откройте /health. Для генерации требуется configured=true. В новом блокноте загрузите TXT с предложением «Флоэма переносит сахара». Спросите, что переносит флоэма, откройте цитату и сверьте её с текстом.
+
 ## Проверки
 
 ```powershell
