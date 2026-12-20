@@ -20,6 +20,7 @@ import Workspace from "./pages/Workspace";
 import type { Book } from "./search";
 import "@fontsource-variable/manrope";
 import "./styles.css";
+import "./study.css";
 
 type Action = { type: "create" | "rename" | "delete"; book?: Book };
 function App() {
@@ -58,12 +59,13 @@ function App() {
     removed: string[] = [],
     drop = false,
   ) {
-    const fresh = { ...next, updated: Date.now() };
-    await persist(fresh, added, removed, drop);
+    const fresh = { ...next, updated: Math.max(next.updated + 1, Date.now()) };
+    await persist(fresh, next.updated, added, removed, drop);
     set((prev) => [
       ...(drop ? [] : [fresh]),
       ...prev.filter((b) => b.id !== next.id),
     ]);
+    return fresh;
   }
   async function submit(name: string) {
     if (!action || busy) return;
@@ -95,8 +97,12 @@ function App() {
       }
       edit(undefined);
       fail("");
-    } catch {
-      fail("Не удалось сохранить изменения. Проверьте свободное место.");
+    } catch (e) {
+      fail(
+        e instanceof Error && e.name === "Error"
+          ? e.message
+          : "Не удалось сохранить изменения. Проверьте свободное место.",
+      );
       edit(undefined);
     } finally {
       lock(false);

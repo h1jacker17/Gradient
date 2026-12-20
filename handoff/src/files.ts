@@ -14,12 +14,16 @@ export async function original(id: string): Promise<File> {
 }
 export async function persist(
   book: Book,
+  previous: number,
   added?: [string, File],
   removed: string[] = [],
   drop = false,
 ) {
   const tx = (await db).transaction(["books", "files"], "readwrite");
   const store = tx.objectStore("books");
+  const stored = await store.get(book.id);
+  if ((stored?.updated ?? 0) !== previous)
+    throw Error("Блокнот изменился в другой вкладке. Обновите страницу.");
   if (drop) await store.delete(book.id);
   else await store.put(book);
   if (added) await tx.objectStore("files").put(added[1], added[0]);
@@ -110,6 +114,7 @@ export async function parse(file: File): Promise<Source> {
   return {
     id: crypto.randomUUID(),
     name,
+    content: pages.join("\n"),
     pages: extension === "pdf" ? pages.length : 0,
     chunks,
     active: true,

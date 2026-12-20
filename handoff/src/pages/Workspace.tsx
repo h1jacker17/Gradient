@@ -36,7 +36,7 @@ type Props = {
     next: Book,
     added?: [string, File],
     removed?: string[],
-  ) => Promise<void>;
+  ) => Promise<Book>;
 };
 const tools = [
   ["summary", "Конспект", List],
@@ -87,10 +87,14 @@ export default function Workspace({ book, save }: Props) {
     removed?: string[],
   ) {
     try {
-      await save(next, added, removed);
-      return true;
-    } catch {
-      fail("Изменения не сохранены. Проверьте свободное место в браузере.");
+      const fresh = await save(next, added, removed);
+      return fresh;
+    } catch (e) {
+      fail(
+        e instanceof Error && e.name === "Error"
+          ? e.message
+          : "Изменения не сохранены. Проверьте свободное место в браузере.",
+      );
       return false;
     }
   }
@@ -110,7 +114,9 @@ export default function Workspace({ book, save }: Props) {
       try {
         const s = await parse(f);
         updated = { ...updated, sources: [...updated.sources, s] };
-        if (!(await change(updated, [s.id, f]))) break;
+        const saved = await change(updated, [s.id, f]);
+        if (!saved) break;
+        updated = saved;
       } catch (e) {
         errors.push(f.name + " — " + (e as Error).message);
       }
@@ -119,7 +125,7 @@ export default function Workspace({ book, save }: Props) {
     if (errors.length) {
       fail(errors.join(" "));
       select(1);
-    } else say("Материалы готовы");
+    } else select(1);
   }
   async function run(job: Job) {
     if (disabled) return;
@@ -446,6 +452,7 @@ export default function Workspace({ book, save }: Props) {
               <button
                 key={e.id}
                 className="material"
+                disabled={disabled}
                 onClick={() => show(e.id)}
               >
                 <Check />
@@ -497,7 +504,7 @@ export default function Workspace({ book, save }: Props) {
             close={() => show("")}
             open={open}
             run={run}
-            save={change}
+            save={async (b) => !!(await change(b))}
           />
         </Suspense>
       )}

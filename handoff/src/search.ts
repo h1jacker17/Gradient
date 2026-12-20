@@ -5,6 +5,7 @@ export type Source = {
   id: string;
   name: string;
   pages: number;
+  content?: string;
   chunks: Chunk[];
   active: boolean;
 };
@@ -35,6 +36,7 @@ export type Book = {
   sources: Source[];
   entries: Entry[];
   notes: string;
+  questions?: string[];
 };
 const stop = new Set(
   "а и с в у из на о по не для что кто какая как какие какой чем чего это где или сколько когда почему нужно надо при его каковы такой такое об объясни расскажи мне документ материалах файле".split(

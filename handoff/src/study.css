@@ -1,0 +1,55 @@
+.option,
+.flash,
+.feedback {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 12px;
+  width: 100%;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.option {
+  justify-content: flex-start;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+.option[aria-pressed="true"],
+.actions [aria-pressed="true"] {
+  border: 2px solid var(--accent);
+  opacity: 1;
+}
+.option:hover:not(:disabled),
+.flash:hover {
+  background: var(--soft);
+}
+.flash {
+  min-height: 220px;
+  flex-direction: column;
+  font-size: 20px;
+  gap: 24px;
+}
+.flash small {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.feedback > * + * {
+  margin-top: 12px;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  margin: 12px 0 20px;
+  accent-color: var(--accent);
+}
+dialog input[type="file"] {
+  width: 100%;
+  display: block;
+  padding: 12px 0;
+}
+dialog form textarea {
+  margin: 12px 0;
+}
+dialog .actions {
+  flex-wrap: wrap;
+}

@@ -32,10 +32,13 @@ export default function Reader({
       alive = false;
     };
   }, [page, source.id]);
-  const text = source.chunks
-    .filter((c) => c.page === page)
-    .map((c) => c.text)
-    .join("\n\n");
+  const text =
+    !page && source.content
+      ? source.content
+      : source.chunks
+          .filter((c) => c.page === page)
+          .map((c) => c.text)
+          .join("\n\n");
   return (
     <Modal title={source.name} close={close} wide>
       {start.text && page === start.page && (
