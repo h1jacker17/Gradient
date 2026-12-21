@@ -277,10 +277,6 @@ export default function Workspace({ book, save }: Props) {
               </button>
             </div>
           ))}
-          <div className="footnote">
-            Файлы остаются в браузере. В Gemini отправляются запрос и фрагменты
-            выбранных материалов. Используйте данные, которыми можно делиться.
-          </div>
         </aside>
         <main className="chat">
           <div className="row bar">
@@ -368,9 +364,6 @@ export default function Workspace({ book, save }: Props) {
             <div ref={bottom} />
           </section>
           <div className="compose">
-            <div className="mobileNotice">
-              В Gemini уйдут вопрос и отрывки текста. Файлы хранятся в браузере.
-            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();

@@ -119,8 +119,7 @@ h3 {
 }
 small,
 .muted,
-footer,
-.footnote {
+footer {
   font-size: var(--small);
   color: var(--secondary);
 }
@@ -348,10 +347,6 @@ aside small,
 .source .icon svg {
   width: 16px;
   color: var(--secondary);
-}
-.footnote {
-  margin-top: auto;
-  padding-top: var(--block);
 }
 .chat {
   flex-direction: column;
@@ -775,11 +770,6 @@ canvas {
   align-items: center;
   background: transparent;
 }
-.mobileNotice {
-  font-size: var(--small);
-  color: var(--secondary);
-  margin-bottom: var(--gap);
-}
 .compose form {
   box-shadow: var(--shadow);
   border-color: var(--secondary);
@@ -791,11 +781,6 @@ input::placeholder {
 }
 .compose form:focus-within {
   outline: 2px solid var(--accent);
-}
-@media (min-width: 1000px) {
-  .mobileNotice {
-    display: none;
-  }
 }
 @media (max-width: 699px) {
   .intro {
