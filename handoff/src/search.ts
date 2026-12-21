@@ -8,16 +8,32 @@ export type Mode =
   | "grade"
   | "map"
   | "defense";
-export type Chunk = { page: number; text: string; terms: string[] };
+export type Slide = { text: string; notes?: string; hidden?: boolean };
+export type Chunk = {
+  notes?: boolean;
+  page: number;
+  text: string;
+  terms: string[];
+};
 export type Source = {
   id: string;
   name: string;
   pages: number;
   content?: string;
+  slides?: Slide[];
   chunks: Chunk[];
   active: boolean;
 };
-export type Ref = { id: string; page: number; text: string };
+export type Ref = { id: string; page: number; text: string; notes?: boolean };
+export function citationLabel(source: Source, ref: Ref) {
+  if (!ref.page) return source.name;
+  return (
+    source.name +
+    (source.slides ? " · слайд " : " · с. ") +
+    ref.page +
+    (ref.notes ? " · заметки докладчика" : "")
+  );
+}
 export type Point = {
   title: string;
   text: string;
@@ -144,18 +160,58 @@ export function split(text: string, page: number) {
   return chunks;
 }
 
+// An explicit slide request must not fall back to a different page or document.
+function requestedSlides(question: string) {
+  const numbers = new Set<number>();
+  const pattern =
+    /(?:^|[^\p{L}\d])(?:слайд(?:е|а|у|ом|ы|ах|ов)?|slides?)\s*(?:№|#|номер)?\s*(\d{1,4}(?:\s*(?:[-–—,]|по|и|and)\s*\d{1,4})*)(?!\d)/giu;
+  for (const match of question.matchAll(pattern)) {
+    for (const segment of match[1].split(/,|и|and/i)) {
+      const range = segment.split(/[-–—]|по/i).map(Number);
+      const start = range[0],
+        end = range[1] ?? start;
+      if (range.length > 2 || start < 1 || end > 250 || end < start)
+        throw Error("Проверьте номер слайда или границы диапазона.");
+      for (let i = start; i <= end; i++) numbers.add(i);
+    }
+  }
+  for (const m of question.matchAll(
+    /(?:^|[^\p{L}\d])(\d{1,3})(?:-?(?:м|й|го|му|ом|ый))?\s+слайд(?:е|а|у|ом)?(?!\p{L})/giu,
+  ))
+    numbers.add(Number(m[1]));
+  return numbers;
+}
+
 export function search(
   sources: Source[],
   question: string,
   overview = false,
 ): Ref[] {
-  const groups = sources
-    .filter((s) => s.active)
-    .map((s) => s.chunks.map((c) => ({ ...c, id: s.id })));
+  const active = sources.filter((s) => s.active);
+  const numbers =
+    !overview && active.some((s) => s.slides)
+      ? requestedSlides(question)
+      : new Set<number>();
+  const groups = active
+    .map((s) =>
+      s.chunks
+        .filter((c) => !numbers.size || (s.slides && numbers.has(c.page)))
+        .map((c) => ({ ...c, id: s.id })),
+    )
+    .filter((group) => group.length);
+  if (numbers.size && !groups.length)
+    throw Error(
+      "На указанном слайде нет доступного текста. Проверьте номер и параметры загрузки PPTX.",
+    );
   const all = groups.flat();
   if (!all.length) return [];
-  const ref = ({ id, page, text }: Ref) => ({ id, page, text });
-  if (overview) {
+  const ref = ({ id, page, text, notes }: Ref) => ({
+    id,
+    page,
+    text,
+    ...(notes ? { notes: true } : {}),
+  });
+  function sample() {
     const count = Math.floor(10 / groups.length);
     return groups.flatMap((group) =>
       Array.from({ length: Math.min(count, group.length) }, (_, i) =>
@@ -170,6 +226,7 @@ export function search(
       ),
     );
   }
+  if (overview) return sample();
   const keys = [...new Set(tokens(question))].slice(0, 45);
   const average = all.reduce((n, c) => n + c.terms.length, 0) / all.length || 1;
   const counts = all.map((c) => {
@@ -194,7 +251,8 @@ export function search(
     })
     .sort((a, b) => b.score - a.score);
   // Include neighbours for boundaries and short synonyms. The model can abstain.
-  if (!ranked[0].score) return search(sources, "", true);
+  if (!ranked[0].score) return sample();
+  if (numbers.size && all.length <= 10) return all.map(ref);
   const top = ranked
     .filter((x) => x.score > 0)
     .slice(0, 7)

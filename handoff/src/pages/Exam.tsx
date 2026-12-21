@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Modal, Failure, Loading } from "../partials/UI";
 import { Choice } from "../partials/Controls";
 import { Voice } from "../partials/Voice";
-import type { parse } from "../files";
+import { acceptedFiles, type parse } from "../files";
 import { requestStudy, type Job, type Difficulty, type Entry } from "../search";
 import { attempt, history, titles } from "../learning";
 import type { StudyProps } from "./Study";
@@ -70,7 +70,11 @@ export function Exam({
     fail("");
     try {
       const doc = await parseFile(file);
-      const lines = (doc.content || "")
+      const lines = (
+        doc.slides?.map((s) => s.text).join("\n") ??
+        doc.content ??
+        ""
+      )
         .split(/\n+/)
         .map((s) => s.trim())
         .filter(Boolean);
@@ -383,7 +387,7 @@ export function Exam({
                   <input
                     aria-label="Список вопросов"
                     type="file"
-                    accept=".pdf,.md,.txt,.docx"
+                    accept={acceptedFiles}
                     disabled={busy}
                     onChange={(e) => {
                       const f = e.target.files?.[0];

@@ -5,7 +5,7 @@ import {
   BookOpen,
   WarningCircle as AlertCircle,
 } from "@phosphor-icons/react";
-import type { Book, Point, Ref } from "../search";
+import { citationLabel, type Book, type Point, type Ref } from "../search";
 export function Brand({ full = false }: { full?: boolean }) {
   return (
     <span className="brand" aria-hidden="true">
@@ -118,7 +118,7 @@ export function Citation({
   }
   const s = book.sources.find((s) => s.id === point.ref.id);
   if (!s) return <small>Источник недоступен</small>;
-  const label = s.name + (point.ref.page ? " · с. " + point.ref.page : "");
+  const label = citationLabel(s, point.ref);
   return (
     <span
       className="reference"

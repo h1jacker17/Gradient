@@ -1,4 +1,4 @@
-import type { Book, Job } from "../search";
+import { citationLabel, type Book, type Job } from "../search";
 import { Modal, type Open } from "../partials/UI";
 import Answer from "../partials/Answer";
 export type StudyProps = {
@@ -103,7 +103,7 @@ export default function Study(props: StudyProps) {
           "## " + p.title,
           p.text,
           "> " + p.quote,
-          source?.name + (p.ref.page ? " · с. " + p.ref.page : ""),
+          source ? citationLabel(source, p.ref) : "Источник недоступен",
         ].join("\n\n");
       })
       .join("\n\n");

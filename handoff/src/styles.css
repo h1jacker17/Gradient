@@ -91,7 +91,7 @@ svg {
   flex-shrink: 0;
 }
 .icon,
-summary {
+.book summary {
   padding: 0;
   width: var(--control);
   flex-shrink: 0;
@@ -293,7 +293,7 @@ header > svg {
 .book h2 {
   margin: var(--block) 0 var(--step);
 }
-details {
+.book details {
   position: absolute;
   top: var(--pad);
   right: var(--pad);
@@ -301,7 +301,7 @@ details {
 summary {
   list-style: none;
 }
-summary svg {
+.book summary svg {
   width: 24px;
   height: 24px;
 }
@@ -412,6 +412,60 @@ aside h2,
   background: var(--soft);
   border-color: var(--accent);
   outline: 2px solid var(--accent);
+}
+.pptOptions {
+  font-size: var(--small);
+  color: var(--secondary);
+  margin: calc(-1 * var(--pad)) 0 var(--space);
+}
+.pptOptions summary {
+  font-size: var(--small);
+  min-height: 32px;
+  color: var(--accent);
+  padding: var(--step);
+}
+.pptOptions summary svg {
+  width: 15px;
+  height: 15px;
+}
+.pptOptions[open] summary svg {
+  transform: rotate(180deg);
+}
+.pptOptions label {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--step) 0;
+  color: var(--text);
+}
+.pptOptions p {
+  margin: var(--gap) 0;
+}
+.slideText {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: var(--pad) 0;
+  padding: var(--space);
+  overflow-wrap: anywhere;
+}
+.slideText .paper {
+  line-height: 1.68;
+  padding: var(--gap) 0;
+}
+.slideText mark {
+  background: var(--highlight);
+  color: inherit;
+}
+.slideText h3 {
+  margin: 0;
+  color: var(--secondary);
+  font-size: var(--small);
+}
+.slideText .slideNotes {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space);
+  padding-top: var(--space);
 }
 .sources > small,
 .drop {

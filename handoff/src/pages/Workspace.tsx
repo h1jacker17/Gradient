@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import {
   ArrowUp,
+  CaretDown,
   Copy,
   FileText,
   Plus,
@@ -13,7 +14,7 @@ import { useLayout, Choice } from "../partials/Controls";
 import { Studio, type Tool } from "../partials/Studio";
 import { Selection } from "../partials/Selection";
 import { currentMap, history as attempts } from "../learning";
-import { parse } from "../files";
+import { acceptedFiles, parse } from "../files";
 import {
   requestStudy,
   type Book,
@@ -38,6 +39,8 @@ const tabs = ["Источники", "Чат", "Студия"];
 export default function Workspace({ book, save }: Props) {
   const layout = useLayout(),
     controller = useRef<AbortController | null>(null);
+  const [notes, includeNotes] = useState(false),
+    [hidden, includeHidden] = useState(false);
   const [processing, stage] = useState("");
   const [tab, select] = useState(1),
     [draft, write] = useState("");
@@ -107,6 +110,10 @@ export default function Workspace({ book, save }: Props) {
     if (disabled || !files.length) return;
     retry(undefined);
     fail("");
+    if (files.some((f) => /\.pptx$/i.test(f.name))) {
+      includeHidden(false);
+      includeNotes(false);
+    }
     let updated = book;
     const errors = [];
     for (const f of files) {
@@ -116,7 +123,10 @@ export default function Workspace({ book, save }: Props) {
       }
       stage("Открываем " + f.name);
       try {
-        const s = await parse(f, (step) => stage(step + " · " + f.name));
+        const s = await parse(f, (step) => stage(step + " · " + f.name), {
+          notes,
+          hidden,
+        });
         stage("Сохраняем " + s.name);
         updated = { ...updated, sources: [...updated.sources, s] };
         const saved = await change(updated, [s.id, f]);
@@ -250,7 +260,7 @@ export default function Workspace({ book, save }: Props) {
             hidden
             ref={file}
             aria-label="Файлы"
-            accept=".pdf,.txt,.docx,.md"
+            accept={acceptedFiles}
             onChange={(e) => {
               void upload(Array.from(e.target.files || []));
               e.target.value = "";
@@ -264,7 +274,36 @@ export default function Workspace({ book, save }: Props) {
             <Upload />
             Добавить файлы
           </button>
-          <small>PDF, TXT, DOCX, MD · до 16 МБ</small>
+          <small>PDF, DOCX, PPTX, TXT, MD · до 16 МБ</small>
+          <details className="pptOptions">
+            <summary>
+              Параметры PPTX
+              {notes || hidden ? " · " + (Number(notes) + Number(hidden)) : ""}
+              <CaretDown aria-hidden="true" />
+            </summary>
+            <label>
+              <input
+                type="checkbox"
+                checked={notes}
+                disabled={disabled}
+                onChange={(e) => includeNotes(e.target.checked)}
+              />{" "}
+              Заметки докладчика
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={hidden}
+                disabled={disabled}
+                onChange={(e) => includeHidden(e.target.checked)}
+              />{" "}
+              Скрытые слайды
+            </label>
+            <p>
+              Для следующей загрузки. Выбранный текст может попасть в запрос к
+              Gemini.
+            </p>
+          </details>
           {processing && <Loading>{processing}</Loading>}
           {book.sources.length === 0 && !processing && (
             <p className="drop">Перетащите файлы сюда</p>
@@ -298,7 +337,9 @@ export default function Workspace({ book, save }: Props) {
                   <span className="filename">{s.name}</span>
                   <small>
                     {s.name.split(".").pop()?.toUpperCase()} ·
-                    {s.pages ? s.pages + " стр. · " : ""}
+                    {s.pages
+                      ? " " + s.pages + (s.slides ? " сл. · " : " стр. · ")
+                      : " "}
                     {s.active ? "Готов" : "Исключён"}
                   </small>
                 </span>
