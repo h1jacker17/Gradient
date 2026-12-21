@@ -4,8 +4,8 @@ services:
     runtime: docker
     plan: free
     region: frankfurt
-    branch: main
-    autoDeployTrigger: commit
+    branch: opora-v2
+    autoDeployTrigger: off
     healthCheckPath: /health
     dockerfilePath: ./Dockerfile
     envVars:
