@@ -1,5 +1,13 @@
 export type Mode =
-  "ask" | "teach" | "summary" | "cards" | "quiz" | "exam" | "grade";
+  | "ask"
+  | "teach"
+  | "summary"
+  | "cards"
+  | "quiz"
+  | "exam"
+  | "grade"
+  | "map"
+  | "defense";
 export type Chunk = { page: number; text: string; terms: string[] };
 export type Source = {
   id: string;
@@ -19,6 +27,10 @@ export type Point = {
   correct?: number;
   verdict?: string;
   followup?: string;
+  group?: string;
+  strengths?: string;
+  gaps?: string;
+  advice?: string;
 };
 export type Entry = {
   id: string;
@@ -28,6 +40,55 @@ export type Entry = {
   points: Point[];
   sources: string[];
   marks: Record<number, number>;
+  created?: number;
+  name?: string;
+  focus?: Ref[];
+  session?: string;
+  step?: number;
+  extra?: boolean;
+  difficulty?: Difficulty;
+  complete?: boolean;
+  topic?: string;
+};
+export type Difficulty = "Базовый" | "Углублённый";
+export type Attempt = {
+  kind: "quiz" | "grade" | "cards";
+  label: string;
+  source: string;
+  page: number;
+  quote: string;
+  score: number;
+  time?: number;
+  topic?: string;
+  entry: string;
+};
+export type Plan = {
+  title: string;
+  date: string;
+  minutes: number;
+  questions: string;
+  sources: string[];
+  mapId: string;
+  tasks: {
+    id: string;
+    day: string;
+    title: string;
+    index: number;
+    done: boolean;
+  }[];
+};
+export type Job = {
+  mode: Mode;
+  question: string;
+  answer?: string;
+  focus?: Ref[];
+  count?: number;
+  difficulty?: Difficulty;
+  session?: string;
+  step?: number;
+  extra?: boolean;
+  topic?: string;
+  ids?: string[];
 };
 export type Book = {
   id: string;
@@ -37,6 +98,9 @@ export type Book = {
   entries: Entry[];
   notes: string;
   questions?: string[];
+  plan?: Plan;
+  attempts?: Attempt[];
+  sort?: "new" | "old" | "type";
 };
 const stop = new Set(
   "а и с в у из на о по не для что кто какая как какие какой чем чего это где или сколько когда почему нужно надо при его каковы такой такое об объясни расскажи мне документ материалах файле".split(
@@ -149,12 +213,33 @@ export async function requestStudy(
   question: string,
   answer = "",
   endpoint = "/api/study",
+  job?: Job,
+  signal?: AbortSignal,
 ): Promise<Entry> {
-  const passages = search(
-    sources,
+  const chosen = job?.ids
+    ? sources
+        .filter((s) => job.ids!.includes(s.id))
+        .map((s) => ({ ...s, active: true }))
+    : sources.filter((s) => s.active);
+  const pinned =
+    job?.focus?.filter((p) =>
+      chosen.some(
+        (s) =>
+          s.id === p.id &&
+          s.chunks.some((c) => c.text === p.text && c.page === p.page),
+      ),
+    ) ?? [];
+  if (job?.focus?.length && !pinned.length)
+    throw Error("Выберите исходный документ, чтобы продолжить.");
+  const found = search(
+    chosen,
     question,
-    ["summary", "cards", "quiz", "exam"].includes(mode),
+    !question && !["ask", "teach", "grade"].includes(mode),
   );
+  const passages = [
+    ...pinned,
+    ...found.filter((f) => !pinned.some((p) => p.text === f.text)),
+  ].slice(0, 10);
   if (!passages.length) throw Error("Выберите источник.");
   let response: Response;
   try {
@@ -165,11 +250,16 @@ export async function requestStudy(
         mode,
         question,
         answer,
+        count: job?.count,
+        difficulty: job?.difficulty,
         passages: passages.map((p) => p.text),
       }),
-      signal: AbortSignal.timeout(90000),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(90000)])
+        : AbortSignal.timeout(90000),
     });
   } catch {
+    if (signal?.aborted) throw signal.reason;
     throw Error(
       "Сервер не отвечает. Проверьте подключение и повторите запрос.",
     );
@@ -195,7 +285,14 @@ export async function requestStudy(
     question,
     answer,
     points,
-    sources: sources.filter((s) => s.active).map((s) => s.id),
+    sources: chosen.map((s) => s.id),
+    created: Date.now(),
+    focus: job?.focus,
+    session: job?.session,
+    step: job?.step,
+    extra: job?.extra,
+    difficulty: job?.difficulty,
+    topic: job?.topic,
     marks: {},
   };
 }

@@ -13,6 +13,7 @@ __pycache__/
 *.pyc
 node_modules/
 dist/
+dist-v2/
 coverage/
 playwright-report/
 test-results/
@@ -34,6 +35,8 @@ documents/
 !design/practice-1/slides.pdf
 !design/practice-1/slides.pptx
 !handoff/report.docx
+!handoff/report.pdf
+!design/practice-*/report.pdf
 lec*.pdf
 Пример отчета*.md
 Thumbs.db

@@ -92,6 +92,6 @@ async def study(query: Query, request: Request):
         return await generate(query)
 
 
-dist = ROOT / "handoff" / "dist"
+dist = ROOT / "handoff" / ("dist-v2" if os.getenv("OPORA_PREVIEW") == "1" else "dist")
 if dist.is_dir():
     app.mount("/", StaticFiles(directory=dist, html=True))
