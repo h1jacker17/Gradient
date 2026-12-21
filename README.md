@@ -1,83 +1,104 @@
-# Опора
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="handoff/public/logo-dark.png">
+  <img src="handoff/public/logo.png" width="216" alt="Опора">
+</picture>
 
-Учебное пространство команды Gradient. Студент выбирает лекции, задаёт вопрос и открывает подтверждающую фразу в оригинале. Для подготовки к зачёту можно составить вопросы или загрузить собственные билеты.
+# От материалов до уверенного ответа
 
-**[Открыть Опору](https://opora-gradient.onrender.com/)** — бесплатный веб-сервис Render.
+«Опора» помогает студенту разобраться в лекции, открыть подтверждение в оригинале и отрепетировать ответ. Соберите документы в блокнот, отметьте нужные источники и задайте вопрос. На основе тех же материалов можно подготовить карточки, пройти тест и составить план занятий.
 
-![Рабочее место с ответом по двум страницам PDF](design/practice-3/v2-result.png)
+**Ветка opora-v2 предназначена для локальной проверки.** [Публичный сайт](https://opora-gradient.onrender.com/) работает на предыдущей версии из `main`. [Резервная копия исходного кода](https://github.com/h1jacker17/Gradient/tree/backup-before-redesign) сохранена отдельно.
 
-[Как пользоваться](docs/GUIDE.md) · [Архитектура и оценка](docs/ARCHITECTURE.md) · [Проверки](handoff/qa.md) · [Ход работ](docs/IMPLEMENTATION_PLAN.md)
+[Запуск](#локальный-запуск) · [Руководство](docs/GUIDE.md) · [Архитектура](docs/ARCHITECTURE.md) · [Проверки](handoff/qa.md) · [Практики](#практические-работы)
 
-## Возможности
+![Вопрос о фотосинтезе и две проверяемые цитаты в рабочем пространстве](design/practice-3/result.png)
 
-- Блокноты, поиск, переименование и удаление. PDF, TXT, Markdown и DOCX. Флажками можно ограничить область поиска.
-- Чат с историей, формулами, кодом, копированием и повторной генерацией. Отдельный режим объясняет тему по шагам.
-- Конспект с экспортом, карточки с прогрессом, тесты с обоснованием, заметки и экзаменатор с уточняющими вопросами.
-- Светлая и тёмная темы, переключение разделов на телефоне.
+## Работа с материалами
 
-[Просмотр источника](design/practice-3/v2-reader.png) · [Экзаменатор](screenshots/exam.png) · [Мобильный экран](design/practice-3/v2-mobile.png)
+- Блокноты с поиском, выбор нескольких PDF, TXT, MD и DOCX. Документы и история хранятся в этом профиле браузера.
+- Вопросы по источникам и пошаговое объяснение. Ссылки открывают выдержки и исходные страницы. Markdown, таблицы, формулы и копирование кода.
+- Выделите текст, чтобы запросить пример, получить простое объяснение, создать карточку, тест или сохранить выдержку.
+- Меняйте ширину боковых панелей или скрывайте их. На узком экране доступны вкладки. Светлая и тёмная темы запоминаются.
 
-## Архитектура
+[До и после](design/practice-3/iterations.md) · [Тёмная тема](design/practice-3/dark.png) · [Чат на телефоне](design/practice-3/mobile.png) · [Цитата на странице](design/practice-3/reader.png)
 
-React, TypeScript и Vite собирают приложение из handoff. PDF.js и локальные парсеры извлекают текст. IndexedDB хранит файлы, поисковые токены, ответы и отметки. BM25 ранжирует фрагменты выбранных источников. FastAPI отправляет до десяти выдержек и текущий вопрос в Gemini, сверяет цитаты и возвращает структурированный результат. Браузер связывает ссылку с исходной страницей. Один сервис отдаёт и интерфейс, и API.
+## Подготовка к экзамену
+
+| Инструмент | Что можно сделать |
+| --- | --- |
+| [Карта знаний](screenshots/map.png) | Выбрать подтему, проверить связь с источником и перейти к практике. |
+| [До экзамена](screenshots/plan.png) | Указать дату и время, распределить занятия, перенести невыполненное и повторить ошибки. |
+| [Готовность](screenshots/ready.png) | Посмотреть охват тем, результаты и объяснение показателя. |
+| [Экзамен](screenshots/exam.png) и [защита](screenshots/speech.png) | Настроить вопросы, прослушать их, проверить текст ответа и получить [отчёт](screenshots/report.png). |
+| Студия | Сохранить [конспект](screenshots/summary.png), [карточки](screenshots/cards.png), [тест](screenshots/quiz.png), [объяснение](screenshots/teach.png) и заметки. |
+
+## Архитектура и RAG
+
+```mermaid
+flowchart LR
+  A[Файл в браузере] --> B[Текст и страницы]
+  B --> C[(IndexedDB)]
+  C --> D[BM25 или обзор]
+  Q[Вопрос] --> D
+  D -->|До 10 фрагментов| E[FastAPI]
+  E --> F[Gemini]
+  F --> G[Проверка полей и цитат]
+  G --> H[Ответ в React]
+  H -->|Номер фрагмента| C
+```
+
+Браузер связывает каждый фрагмент с файлом и страницей. Для вопроса он ранжирует отрывки, для обзорных заданий берёт равномерную выборку. Сервер отправляет текст в Gemini и сверяет возвращённые цитаты. Клиент проверяет их ещё раз и открывает оригинал. Дословное совпадение не доказывает правильность вывода.
+
+Клиент использует React, TypeScript, Vite, PDF.js, fflate, IndexedDB, Onest и Phosphor. Сервер использует Python, FastAPI, Pydantic, HTTPX и Gemini 3.1 Flash Lite. Контейнер собирается из [Dockerfile](Dockerfile).
 
 ## Локальный запуск
 
 Нужны Node.js 24 и Python 3.13. Команды для PowerShell из корня Gradient.
 
 ```powershell
+git switch opora-v2
 python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements-dev.txt
-npm.cmd ci --prefix handoff
-npm.cmd run build --prefix handoff
-.venv/Scripts/python -m uvicorn app.main:app --env-file ../Project/.env --host 127.0.0.1 --port 8080 --no-access-log
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 ```
 
-[Открыть локально](http://127.0.0.1:8080/) · [Статус сервера](http://127.0.0.1:8080/health)
+Для отдельной установки скопируйте [.env.example](.env.example) в локальный `.env` и заполните `GEMINI_API_KEY`. В существующей рабочей папке команды скрипт также поддерживает соседние `../Project/.env` и `../.venv`.
 
-Для самостоятельной установки скопируйте .env.example в .env в корне, задайте GEMINI_API_KEY и уберите из команды параметр --env-file вместе с путём. Для Docker используйте локальный .env и docker compose up --build. Ключ управления Render приложению не требуется.
+```powershell
+.\preview.ps1
+```
 
-| Переменная | Назначение |
-|---|---|
-| GEMINI_API_KEY | Серверный ключ для ответов |
-| GEMINI_MODEL | По умолчанию gemini-3.1-flash-lite |
-| DAILY_LIMIT | 40 вызовов за 24 часа на процесс |
-| PER_IP_HOUR | 12 за час на адрес |
-| PORT | Порт контейнера, локально 8080 |
+Откройте [локальную Опору](http://127.0.0.1:8092/) и [проверку сервера](http://127.0.0.1:8092/health). Команда собирает `handoff/dist-v2` и слушает только loopback. Для остановки запущенного из консоли сервера нажмите Ctrl+C. При ручном запуске установите пакеты через `npm ci` в handoff, выполните `npm run build` и из корня запустите `python -m uvicorn app.main:app --host 127.0.0.1 --port 8092` с локальным `.env`.
 
-## Развёртывание
-
-[Создать сервис на Render из render.yaml](https://render.com/deploy?repo=https://github.com/h1jacker17/Gradient). Манифест задаёт один Docker Web Service на плане Free. Введите GEMINI_API_KEY в защищённом поле Render, проверьте выбранный тариф и подтвердите создание. Инструкция [Deploy to Render](https://render.com/docs/deploy-to-render).
-
-После запуска откройте /health. Для генерации требуется configured=true. В новом блокноте загрузите TXT с предложением «Флоэма переносит сахара». Спросите, что переносит флоэма, откройте цитату и сверьте её с текстом.
+**Данные.** В новой версии при первом открытии на том же адресе браузер один раз копирует старые данные в другую базу. Новые изменения не переходят в прежнюю. Другой порт или домен откроет отдельную библиотеку. Очистка данных сайта удаляет локальные копии. [Как вернуться к прежней сборке](docs/ARCHITECTURE.md#возврат-к-предыдущей-версии).
 
 ## Проверки
 
 ```powershell
-.venv/Scripts/python -m pytest -q
-.venv/Scripts/ruff check app tests
-cd handoff
-npm.cmd test
-npm.cmd run lint
-npm.cmd run build
-npm.cmd run e2e
-node --import tsx tests/eval.ts
+.\.venv\Scripts\python.exe -m pytest -q
+Set-Location handoff
+npm test
+npm run lint
+npm run build -- --outDir dist-v2
+$env:OPORA_URL = 'http://127.0.0.1:8092'
+npm run e2e
 ```
 
-Для Playwright нужны Google Chrome и запущенный сервер. OPORA_URL меняет базовый адрес. LIVE=1 включает вопросы по PDF и TXT, LIVE_STUDIO=1 — шесть запросов к студии. Запускайте серии отдельно с учётом минутного ограничения. Для оценки генерации задайте STUDY_URL=http://127.0.0.1:8080/api/study. Такие проверки расходуют квоту Gemini.
-
-## Ограничения
-
-До восьми файлов по 16 МиБ, до 250 страниц PDF и 600 000 символов на источник. Для сканов требуется предварительное распознавание. Конспект строится по выборке. Ответ может содержать смысловую ошибку, сверяйте его с цитатой. Первый запуск бесплатного сервиса после простоя может занять время.
-
-Блокноты доступны в том же профиле браузера и на том же домене. Очистка данных удалит их. Gemini получает вопрос, ответ студента при проверке и фрагменты текста. Используйте материалы, которыми можно делиться. [Условия Gemini](https://ai.google.dev/gemini-api/docs/pricing)
+Playwright использует установленный Chrome. Для реальных запросов задайте `$env:LIVE='1'` при запуске app.spec.ts и pdf.spec.ts. Для studio.spec.ts задайте `$env:LIVE_STUDIO='1'`. Учитывайте квоту, не запускайте все генерации подряд. [Протокол и ограничения](handoff/qa.md).
 
 ## Практические работы
 
-1. [UX-анализ ChatPDF и Smallpdf](design/practice-1/) и [презентация](design/practice-1/slides.pdf).
-2. [Бриф, аудитория и сценарий](design/practice-2/).
-3. [Концепт и семь итераций](design/practice-3/iterations.md).
-4. [Дизайн-система и стресс-тест](design/practice-4/DESIGN.md).
-5. [Пакет передачи](handoff/) и [отчёт QA](handoff/qa.md).
+[Сверка с заданиями преподавателя](docs/IMPLEMENTATION_PLAN.md) · [Сценарий показа](docs/GUIDE.md#пробное-занятие) · [Учебный PDF](design/practice-3/botany.pdf)
 
-В каждой папке находится редактируемый report.docx. [Архив](archive/) содержит предыдущий прототип и дизайн. Исходные UX-отчёты в корне относятся к предыдущей версии.
+| Работа | Материалы | Отчёт |
+| --- | --- | --- |
+| 1. UX конкурентов | [Сравнение](design/practice-1/README.md) · [PPTX](design/practice-1/slides.pptx) · [Слайды PDF](design/practice-1/slides.pdf) | [DOCX](design/practice-1/report.docx) · [PDF](design/practice-1/report.pdf) |
+| 2. Бриф | [Аудитория и сценарий](design/practice-2/README.md) | [DOCX](design/practice-2/report.docx) · [PDF](design/practice-2/report.pdf) |
+| 3. Концепция | [Журнал правок](design/practice-3/iterations.md) | [DOCX](design/practice-3/report.docx) · [PDF](design/practice-3/report.pdf) |
+| 4. Дизайн-система | [Токены и состояния](design/practice-4/DESIGN.md) | [DOCX](design/practice-4/report.docx) · [PDF](design/practice-4/report.pdf) |
+| 5. Хэндофф | [Пакет передачи](handoff/README.md) · [QA](handoff/qa.md) | [DOCX](handoff/report.docx) · [PDF](handoff/report.pdf) |
+
+## Команда Gradient
+
+Донской государственный технический университет · Т.МО31 · «Разработка интерфейсов»
+
+Михайлов Роман и Самсоненко Иван.
