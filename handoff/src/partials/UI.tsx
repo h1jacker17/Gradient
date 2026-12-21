@@ -1,6 +1,23 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { X, FileText, BookOpen, AlertCircle, LoaderCircle } from "lucide-react";
+import {
+  X,
+  FileText,
+  BookOpen,
+  WarningCircle as AlertCircle,
+} from "@phosphor-icons/react";
 import type { Book, Point, Ref } from "../search";
+export function Brand({ full = false }: { full?: boolean }) {
+  return (
+    <span className="brand" aria-hidden="true">
+      <img className="day" src={full ? "/logo.svg" : "/mark.svg"} alt="" />
+      <img
+        className="night"
+        src={full ? "/logo-dark.svg" : "/mark-dark.svg"}
+        alt=""
+      />
+    </span>
+  );
+}
 export type Open = (ref: Ref) => void;
 export function Modal({
   title,
@@ -59,9 +76,8 @@ export function Empty({ loaded, add }: { loaded: boolean; add: () => void }) {
 export function Loading({ children }: { children: ReactNode }) {
   return (
     <div role="status" className="loading">
-      <LoaderCircle className="spin" />
+      <Brand />
       {children}
-      <div className="skeleton" />
     </div>
   );
 }
@@ -84,22 +100,41 @@ export function Citation({
   point,
   book,
   open,
+  index = 0,
 }: {
   point: Point;
   book: Book;
   open: Open;
+  index?: number;
 }) {
+  function position(el: HTMLSpanElement) {
+    const rect = el.getBoundingClientRect();
+    const preview = el.querySelector<HTMLElement>(".preview")!;
+    preview.style.left =
+      Math.max(12, Math.min(innerWidth - 322, rect.left)) + "px";
+    preview.style.top =
+      (rect.top > 210 ? rect.top - preview.offsetHeight - 2 : rect.bottom + 2) +
+      "px";
+  }
   const s = book.sources.find((s) => s.id === point.ref.id);
+  if (!s) return <small>Источник недоступен</small>;
+  const label = s.name + (point.ref.page ? " · с. " + point.ref.page : "");
   return (
-    <button
-      className="cite"
-      onClick={() => open({ ...point.ref, text: point.quote })}
+    <span
+      className="reference"
+      onFocus={(e) => position(e.currentTarget)}
+      onMouseEnter={(e) => position(e.currentTarget)}
     >
-      <FileText />
-      <span>
-        Открыть цитату · {s?.name}
-        {point.ref.page ? " · с. " + point.ref.page : ""}
+      <button
+        className="cite"
+        aria-label={"Открыть цитату " + (index + 1) + " · " + label}
+        onClick={() => open({ ...point.ref, text: point.quote })}
+      >
+        [{index + 1}]
+      </button>
+      <span className="preview" role="tooltip">
+        <strong>{label}</strong>«{point.quote}»
       </span>
-    </button>
+    </span>
   );
 }

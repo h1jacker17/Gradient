@@ -1,4 +1,4 @@
-import type { Book, Mode } from "../search";
+import type { Book, Job } from "../search";
 import { Modal, type Open } from "../partials/UI";
 import Answer from "../partials/Answer";
 export type StudyProps = {
@@ -6,31 +6,31 @@ export type StudyProps = {
   book: Book;
   close: () => void;
   open: Open;
-  run: (job: {
-    mode: Mode;
-    question: string;
-    answer?: string;
-  }) => Promise<void>;
+  run: (job: Job) => Promise<void>;
+  show: (id: string) => void;
   save: (b: Book) => Promise<boolean>;
 };
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Download, RotateCcw } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  ArrowCounterClockwise as RotateCcw,
+} from "@phosphor-icons/react";
 import { parse } from "../files";
 import { Exam } from "./Exam";
-const titles = {
-  cards: "Карточки",
-  quiz: "Тест",
-  summary: "Конспект",
-  exam: "Экзаменатор",
-  grade: "Разбор ответа",
-  ask: "Чат",
-  teach: "Объяснение",
-};
+import { titles, history, attempt } from "../learning";
+import { Preparation } from "./Preparation";
 export default function Study(props: StudyProps) {
   const { id, book, close, open, save } = props;
   const entry = book.entries.find((e) => e.id === id);
   const [notes, set] = useState(book.notes);
-  const [index, go] = useState(0);
+  const [index, go] = useState(() =>
+    Math.max(
+      0,
+      entry?.points.findIndex((_, i) => entry.marks[i] === undefined) ?? 0,
+    ),
+  );
   const [flip, turn] = useState(false);
   const [message, warn] = useState("");
   if (id === "notes")
@@ -55,7 +55,14 @@ export default function Study(props: StudyProps) {
         {message}
       </Modal>
     );
-  if (!entry || entry.mode === "grade" || entry.mode === "exam")
+  if (id === "plan" || id === "ready" || entry?.mode === "map")
+    return <Preparation {...props} entry={entry} />;
+  if (
+    !entry ||
+    entry.mode === "grade" ||
+    entry.mode === "exam" ||
+    entry.mode === "defense"
+  )
     return <Exam {...props} entry={entry} parseFile={parse} />;
   const { points, marks } = entry;
   const point = points[index];
@@ -73,6 +80,10 @@ export default function Study(props: StudyProps) {
     const updated = value === undefined ? {} : { ...marks, [index]: value };
     const saved = await save({
       ...book,
+      attempts:
+        value === undefined
+          ? history(book)
+          : [...history(book), attempt(entry!, index, value, Date.now())],
       entries: book.entries.map((e) =>
         e === entry ? { ...e, marks: updated } : e,
       ),
@@ -93,9 +104,9 @@ export default function Study(props: StudyProps) {
           p.text,
           "> " + p.quote,
           source?.name + (p.ref.page ? " · с. " + p.ref.page : ""),
-        ].join("\\n\\n");
+        ].join("\n\n");
       })
-      .join("\\n\\n");
+      .join("\n\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([data], { type: "text/markdown" }),
@@ -105,13 +116,13 @@ export default function Study(props: StudyProps) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return (
-    <Modal title={titles[entry.mode]} close={close} wide>
+    <Modal title={entry.name || titles[entry.mode]} close={close} wide>
       {!point ? (
         <p>Не хватило материала. Выберите другие источники.</p>
       ) : entry.mode === "summary" ? (
         <>
           {points.map((p, i) => (
-            <Answer key={i} point={p} book={book} open={open} />
+            <Answer index={i} key={i} point={p} book={book} open={open} />
           ))}
           <button className="primary" onClick={download}>
             <Download />

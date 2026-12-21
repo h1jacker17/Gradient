@@ -1,16 +1,15 @@
 :root {
   font:
-    16px/1.55 "Manrope Variable",
+    16px/1.55 "Onest Variable",
     sans-serif;
-  --bg: #f4f6f5;
+  --bg: #f6f7f5;
   --surface: #ffffff;
-  --text: #202a28;
-  --secondary: #596762;
-  --line: #dde4e1;
-  --accent: #116850;
-  --hover: #116850;
-  --soft: #e1f2eb;
-  --danger: #a12e29;
+  --text: #192622;
+  --secondary: #56645e;
+  --line: #dce1dc;
+  --accent: #116450;
+  --orange: #fa7848;
+  --danger: #a73320;
   --step: 4px;
   --gap: 8px;
   --pad: 12px;
@@ -19,31 +18,37 @@
   --block: 24px;
   --large: 32px;
   --xl: 48px;
-  --radius-small: 8px;
-  --radius: 12px;
-  --radius-large: 16px;
+  --radius-small: 6px;
+  --radius: 10px;
+  --radius-large: 14px;
   --body: 16px;
+  --read: 17px;
+  --caption: 12px;
+  --headline: 24px;
+  --hero: clamp(26px, 4vw, 36px);
+  --welcome-offset: clamp(var(--xl), 14vh, 10rem);
+  --intro-offset: clamp(var(--pad), 12vh, 9rem);
   --label: 14px;
   --small: 13px;
   --subtitle: 18px;
   --title: 28px;
   --control: 44px;
-  --icon: 18px;
-  --shadow: 0 6px 32px color-mix(in srgb, var(--text) 12%, transparent);
-  --backdrop: color-mix(in srgb, #151a18 40%, transparent);
-  --binding: color-mix(in srgb, #151a18 12%, transparent);
+  --icon: 19px;
+  --soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --highlight: color-mix(in srgb, var(--orange) 19%, var(--surface));
+  --shadow: 0 6px 26px color-mix(in srgb, #121916 15%, transparent);
+  --backdrop: color-mix(in srgb, #121916 45%, transparent);
   color: var(--text);
-  background: var(--bg);
+  background: var(--surface);
+  color-scheme: light;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #151a18;
-  --surface: #202724;
-  --text: #f4f6f5;
-  --secondary: #dde4e1;
-  --line: #3a4742;
-  --accent: #8be0bf;
-  --hover: #8be0bf;
-  --soft: #243e34;
-  --danger: #ffbbb5;
+  --bg: #121916;
+  --surface: #19221f;
+  --text: #f6f7f5;
+  --secondary: #b3beb9;
+  --line: #34403b;
+  --accent: #90d9bd;
+  --danger: #ffac9e;
 }

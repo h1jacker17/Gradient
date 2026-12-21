@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { Modal, Failure } from "../partials/UI";
 import type { Source, Ref } from "../search";
 import { original } from "../files";

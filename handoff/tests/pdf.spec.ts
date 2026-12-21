@@ -20,9 +20,13 @@ test("PDF с двумя страницами и открытие провере�
     .locator(".compose textarea")
     .fill("Какой газ выделяется при фотосинтезе?");
   await page.locator(".send").click();
-  await expect(page.locator(".cite").first()).toContainText("с. 2", {
-    timeout: 85000,
-  });
+  await expect(page.locator(".cite").first()).toHaveAttribute(
+    "aria-label",
+    /с\. 2/,
+    {
+      timeout: 85000,
+    },
+  );
   await page.locator(".cite").first().click();
   await expect(page.locator("blockquote")).toContainText(/кислород/i);
   await expect(page.locator("dialog")).toContainText("Страница 2 из 2");

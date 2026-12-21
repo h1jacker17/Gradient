@@ -3,30 +3,26 @@ import {
   ArrowUp,
   Copy,
   FileText,
-  PanelLeft,
-  PanelRight,
   Plus,
-  RefreshCw,
-  Trash2,
-  Upload,
-  NotebookPen,
-  GraduationCap,
-  Layers,
-  ClipboardCheck,
-  List,
-  BookOpen,
-  Check,
-} from "lucide-react";
+  ArrowsClockwise as RefreshCw,
+  Trash as Trash2,
+  UploadSimple as Upload,
+  Stop,
+} from "@phosphor-icons/react";
+import { useLayout, Choice } from "../partials/Controls";
+import { Studio, type Tool } from "../partials/Studio";
+import { Selection } from "../partials/Selection";
+import { currentMap, history as attempts } from "../learning";
 import { parse } from "../files";
 import {
   requestStudy,
   type Book,
   type Source,
-  type Mode,
+  type Job,
   type Entry,
   type Ref,
 } from "../search";
-import { Empty, Failure, Loading, Modal } from "../partials/UI";
+import { Brand, Empty, Failure, Loading, Modal } from "../partials/UI";
 import Reader from "./Reader";
 const Answer = lazy(() => import("../partials/Answer"));
 const Study = lazy(() => import("./Study"));
@@ -38,19 +34,11 @@ type Props = {
     removed?: string[],
   ) => Promise<Book>;
 };
-const tools = [
-  ["summary", "Конспект", List],
-  ["cards", "Карточки", Layers],
-  ["quiz", "Тест", ClipboardCheck],
-  ["exam", "Экзаменатор", GraduationCap],
-  ["teach", "Объяснение", BookOpen],
-  ["notes", "Заметки", NotebookPen],
-] as const;
 const tabs = ["Источники", "Чат", "Студия"];
-type Job = { mode: Mode; question: string; answer?: string };
 export default function Workspace({ book, save }: Props) {
-  const [left, hideLeft] = useState(false),
-    [right, hideRight] = useState(false);
+  const layout = useLayout(),
+    controller = useRef<AbortController | null>(null);
+  const [processing, stage] = useState("");
   const [tab, select] = useState(1),
     [draft, write] = useState("");
   const [mode, setMode] = useState<"ask" | "teach">("ask");
@@ -70,8 +58,24 @@ export default function Workspace({ book, save }: Props) {
   const history = book.entries.filter(
     (e) => e.mode === "ask" || e.mode === "teach",
   );
-  const materials = book.entries.filter((e) => !history.includes(e));
-  const disabled = !!busy;
+
+  const disabled = !!busy || !!processing;
+  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    function fit() {
+      if (el && el.clientWidth) {
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+      }
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el.parentElement!);
+    return () => observer.disconnect();
+  }, [draft, tab]);
+
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [book.entries.length, busy, error, tab]);
@@ -99,10 +103,10 @@ export default function Workspace({ book, save }: Props) {
     }
   }
   async function upload(files: File[]) {
+    over(false);
     if (disabled || !files.length) return;
     retry(undefined);
     fail("");
-    over(false);
     let updated = book;
     const errors = [];
     for (const f of files) {
@@ -110,24 +114,36 @@ export default function Workspace({ book, save }: Props) {
         errors.push("В блокноте может быть до восьми файлов.");
         break;
       }
-      wait("Индексируем " + f.name);
+      stage("Открываем " + f.name);
       try {
-        const s = await parse(f);
+        const s = await parse(f, (step) => stage(step + " · " + f.name));
+        stage("Сохраняем " + s.name);
         updated = { ...updated, sources: [...updated.sources, s] };
         const saved = await change(updated, [s.id, f]);
-        if (!saved) break;
+        if (!saved) {
+          stage("");
+          select(1);
+          return;
+        }
         updated = saved;
       } catch (e) {
         errors.push(f.name + " — " + (e as Error).message);
       }
     }
-    wait("");
-    if (errors.length) fail(errors.join(" "));
-    select(1);
+    stage("");
+    if (errors.length) {
+      fail(errors.join(" "));
+      select(1);
+    } else {
+      say("Файлы готовы к работе");
+      select(1);
+    }
   }
   async function run(job: Job) {
-    if (disabled) return;
-    wait("Ищем подтверждение в материалах…");
+    if (disabled || controller.current) return;
+    const action = new AbortController();
+    controller.current = action;
+    wait("Готовим ответ…");
     fail("");
     retry(job);
     select(1);
@@ -138,17 +154,27 @@ export default function Workspace({ book, save }: Props) {
         job.mode,
         job.question,
         job.answer,
+        undefined,
+        job,
+        action.signal,
       );
+      if (action.signal.aborted) return;
+      const chat = ["ask", "teach"].includes(job.mode);
+      if (!chat && !entry.points.length)
+        throw Error(
+          "Недостаточно данных. Проверьте выбор источников или уточните вопрос.",
+        );
       const ok = await change({ ...book, entries: [...book.entries, entry] });
       if (ok) {
-        if (job.mode === "ask" || job.mode === "teach") {
-          if (draft === job.question) write("");
-        } else show(entry.id);
+        if (chat) write((value) => (value === job.question ? "" : value));
+        else show(entry.id);
         retry(undefined);
       }
     } catch (e) {
-      fail((e as Error).message);
+      if (!action.signal.aborted) fail((e as Error).message);
+      else retry(undefined);
     } finally {
+      controller.current = null;
       wait("");
     }
   }
@@ -156,12 +182,20 @@ export default function Workspace({ book, save }: Props) {
     write(q);
     input.current?.focus();
   }
-  function studyTool(key: (typeof tools)[number][0]) {
+  function studyTool(key: Tool) {
     if (key === "teach") {
       select(1);
       setMode("teach");
       requestAnimationFrame(() => input.current?.focus());
-    } else if (key === "notes" || key === "exam") show(key);
+    } else if (key === "map" && currentMap(book)) show(currentMap(book)!.id);
+    else if (
+      key === "notes" ||
+      key === "exam" ||
+      key === "defense" ||
+      key === "plan" ||
+      key === "ready"
+    )
+      show(key);
     else void run({ mode: key, question: "" });
   }
   async function copy(entry: Entry) {
@@ -186,12 +220,8 @@ export default function Workspace({ book, save }: Props) {
         ))}
       </nav>
       <div
-        className={
-          "workspace tab" +
-          tab +
-          (left ? " noLeft" : "") +
-          (right ? " noRight" : "")
-        }
+        className={"workspace tab" + tab + layout.classes}
+        style={layout.style}
       >
         <aside
           className="sources"
@@ -200,7 +230,9 @@ export default function Workspace({ book, save }: Props) {
             e.preventDefault();
             over(true);
           }}
-          onDragLeave={() => over(false)}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node)) over(false);
+          }}
           onDrop={(e) => {
             e.preventDefault();
             void upload([...e.dataTransfer.files]);
@@ -233,7 +265,8 @@ export default function Workspace({ book, save }: Props) {
             Добавить файлы
           </button>
           <small>PDF, TXT, DOCX, MD · до 16 МБ</small>
-          {book.sources.length === 0 && (
+          {processing && <Loading>{processing}</Loading>}
+          {book.sources.length === 0 && !processing && (
             <p className="drop">Перетащите файлы сюда</p>
           )}
           {book.sources.map((s) => (
@@ -254,16 +287,19 @@ export default function Workspace({ book, save }: Props) {
               />
               <button
                 className="file"
+                title={s.name}
+                data-name={s.name}
                 onClick={() =>
                   open({ id: s.id, page: s.pages ? 1 : 0, text: "" })
                 }
               >
                 <FileText />
                 <span>
-                  {s.name}
+                  <span className="filename">{s.name}</span>
                   <small>
+                    {s.name.split(".").pop()?.toUpperCase()} ·
                     {s.pages ? s.pages + " стр. · " : ""}
-                    {s.active ? "В поиске" : "Исключён"}
+                    {s.active ? "Готов" : "Исключён"}
                   </small>
                 </span>
               </button>
@@ -278,28 +314,15 @@ export default function Workspace({ book, save }: Props) {
             </div>
           ))}
         </aside>
+        {layout.divider("left")}
         <main className="chat">
           <div className="row bar">
-            <button
-              className="icon collapse"
-              aria-label="Панель источников"
-              aria-expanded={!left}
-              onClick={() => hideLeft(!left)}
-            >
-              <PanelLeft />
-            </button>
+            {layout.toggle(true)}
             <h2>{mode === "teach" ? "Преподаватель" : "Чат по материалам"}</h2>
-            <button
-              className="icon collapse"
-              aria-label="Панель студии"
-              aria-expanded={!right}
-              onClick={() => hideRight(!right)}
-            >
-              <PanelRight />
-            </button>
+            {layout.toggle(false)}
           </div>
           <section className="thread" aria-label="История сообщений">
-            {!history.length && !busy && (
+            {!history.length && !busy && !error && !processing && (
               <>
                 <Empty
                   loaded={active.length > 0}
@@ -320,10 +343,10 @@ export default function Workspace({ book, save }: Props) {
               </>
             )}
             {history.map((e) => (
-              <article key={e.id}>
+              <article key={e.id} data-entry={e.id}>
                 <p className="question">{e.question}</p>
                 <strong className="author">
-                  <BookOpen />
+                  <Brand />
                   {e.mode === "teach" ? "Преподаватель" : "Опора"}
                 </strong>
                 {!e.points.length && (
@@ -334,7 +357,13 @@ export default function Workspace({ book, save }: Props) {
                 )}
                 <Suspense fallback={<Loading>Открываем ответ…</Loading>}>
                   {e.points.map((p, i) => (
-                    <Answer point={p} key={i} book={book} open={open} />
+                    <Answer
+                      index={i}
+                      point={p}
+                      key={i}
+                      book={book}
+                      open={open}
+                    />
                   ))}
                 </Suspense>
                 <div className="row tools">
@@ -346,7 +375,13 @@ export default function Workspace({ book, save }: Props) {
                   )}
                   <button
                     disabled={!active.length || disabled}
-                    onClick={() => run({ mode: e.mode, question: e.question })}
+                    onClick={() =>
+                      run({
+                        mode: e.mode,
+                        question: e.question,
+                        focus: e.focus,
+                      })
+                    }
                   >
                     <RefreshCw />
                     Ответить заново
@@ -354,7 +389,23 @@ export default function Workspace({ book, save }: Props) {
                 </div>
               </article>
             ))}
-            {busy && <Loading>{busy}</Loading>}
+            {busy && (
+              <article>
+                {last?.question && <p className="question">{last.question}</p>}
+                <Loading>
+                  {busy}
+                  <button onClick={() => controller.current?.abort()}>
+                    <Stop />
+                    Отменить
+                  </button>
+                </Loading>
+              </article>
+            )}
+            {processing && (
+              <div className="mobileStatus">
+                <Loading>{processing}</Loading>
+              </div>
+            )}
             {error && (
               <Failure
                 message={error}
@@ -373,7 +424,7 @@ export default function Workspace({ book, save }: Props) {
             >
               <textarea
                 ref={input}
-                rows={2}
+                rows={1}
                 placeholder={
                   active.length
                     ? mode === "teach"
@@ -384,7 +435,6 @@ export default function Workspace({ book, save }: Props) {
                 aria-label="Вопрос"
                 value={draft}
                 maxLength={1500}
-                disabled={disabled}
                 onChange={(e) => write(e.target.value)}
                 onKeyDown={(e) => {
                   if (
@@ -407,14 +457,15 @@ export default function Workspace({ book, save }: Props) {
                 >
                   <Plus />
                 </button>
-                <select
-                  aria-label="Режим ответа"
+                <Choice
+                  label="Режим ответа"
                   value={mode}
-                  onChange={(e) => setMode(e.target.value as "ask" | "teach")}
-                >
-                  <option value="ask">По источникам</option>
-                  <option value="teach">Объяснить по шагам</option>
-                </select>
+                  change={setMode}
+                  options={[
+                    ["ask", "По источникам"],
+                    ["teach", "Объяснить по шагам"],
+                  ]}
+                />
                 <button
                   className="primary icon send"
                   disabled={!active.length || !draft.trim() || disabled}
@@ -427,51 +478,28 @@ export default function Workspace({ book, save }: Props) {
             <small>Проверяйте ответы по цитатам. Модель может ошибаться.</small>
           </div>
         </main>
-        <aside className="studio" aria-label="Студия">
-          <h2>Студия</h2>
-          <small>По выбранным источникам</small>
-          <div className="toolList">
-            {tools.map(([key, label, Icon]) => (
-              <button
-                key={key}
-                disabled={disabled || (!active.length && key !== "notes")}
-                className={"tool-" + key}
-                onClick={() => studyTool(key)}
-              >
-                <Icon />
-                {label}
-              </button>
-            ))}
-          </div>
-          <h3>Мои материалы</h3>
-          {!materials.length && (
-            <p>Здесь появятся конспекты, задания и результаты занятий.</p>
-          )}
-          {materials
-            .slice()
-            .reverse()
-            .map((e) => (
-              <button
-                key={e.id}
-                className="material"
-                disabled={disabled}
-                onClick={() => show(e.id)}
-              >
-                <Check />
-                <span>
-                  {e.mode === "grade"
-                    ? "Разбор"
-                    : tools.find((t) => t[0] === e.mode)?.[1]}{" "}
-                  · {e.points[0]?.title || "Нет данных"}
-                </span>
-              </button>
-            ))}
-        </aside>
+        {layout.divider("right")}
+        <Studio
+          book={book}
+          disabled={disabled}
+          tool={studyTool}
+          show={show}
+          save={async (b) => !!(await change(b))}
+        />
       </div>
+      {!disabled && !study && (
+        <Selection
+          book={book}
+          run={run}
+          save={async (b) => !!(await change(b))}
+          notify={say}
+        />
+      )}
       {remove && (
         <Modal title="Удалить источник?" close={() => confirm(undefined)}>
           <p>
-            «{remove.name}» и связанные с ним ответы и упражнения будут удалены.
+            «{remove.name}» и связанные с ним ответы, план и упражнения будут
+            удалены.
           </p>
           <div className="row actions">
             <button onClick={() => confirm(undefined)}>Отмена</button>
@@ -481,6 +509,16 @@ export default function Workspace({ book, save }: Props) {
                 await change(
                   {
                     ...book,
+                    attempts: attempts(book).filter(
+                      (a) =>
+                        !book.entries.some(
+                          (e) =>
+                            e.id === a.entry && e.sources.includes(remove.id),
+                        ),
+                    ),
+                    plan: book.plan?.sources.includes(remove.id)
+                      ? undefined
+                      : book.plan,
                     sources: book.sources.filter((s) => s !== remove),
                     entries: book.entries.filter(
                       (e) => !e.sources.includes(remove.id),
@@ -506,6 +544,7 @@ export default function Workspace({ book, save }: Props) {
             close={() => show("")}
             open={open}
             run={run}
+            show={show}
             save={async (b) => !!(await change(b))}
           />
         </Suspense>
