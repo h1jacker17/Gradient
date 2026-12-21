@@ -98,6 +98,12 @@ Playwright использует установленный Chrome. Для реа
 | 4. Дизайн-система | [Токены и состояния](design/practice-4/DESIGN.md) | [DOCX](design/practice-4/report.docx) · [PDF](design/practice-4/report.pdf) |
 | 5. Хэндофф | [Пакет передачи](handoff/README.md) · [QA](handoff/qa.md) | [DOCX](handoff/report.docx) · [PDF](handoff/report.pdf) |
 
+## Итоговая защита
+
+[Материалы защиты](presentation/) · [Презентация PPTX](presentation/Gradient_Опора_Защита.pptx) · [Презентация PDF](presentation/Gradient_Опора_Защита.pdf) · [Речь Романа и Ивана](presentation/Речь_Роман_Иван.docx) · [Сценарий демонстрации](presentation/Сценарий_демонстрации.md)
+
+Десять слайдов, выступление на 6 минут 20 секунд и живой показ на 2 минуты 35 секунд. В последнем слайде QR-коды репозитория и публичного приложения.
+
 ## Команда Gradient
 
 Донской государственный технический университет · Т.МО31 · «Разработка интерфейсов»
