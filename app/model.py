@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 from typing import Annotated, Literal
@@ -164,6 +165,19 @@ async def generate(query: Query):
             )
         if response.status_code == 429:
             raise HTTPException(429, "Лимит Gemini исчерпан. Попробуйте позже.")
+        if response.is_error:
+            try:
+                details = response.json().get("error", {})
+                status = details.get("status", "")
+                location_error = "location" in details.get("message", "").lower()
+            except (ValueError, AttributeError):
+                status, location_error = "", False
+            logging.getLogger("uvicorn.error").warning(
+                "Gemini HTTP %s, status=%s, location_error=%s",
+                response.status_code,
+                status if re.fullmatch(r"[A-Z_]{1,60}", status) else "unknown",
+                location_error,
+            )
         response.raise_for_status()
         parts = response.json()["candidates"][0]["content"]["parts"]
         return verified(
@@ -180,7 +194,10 @@ async def generate(query: Query):
         IndexError,
         TypeError,
         ValidationError,
-    ):
+    ) as exc:
+        logging.getLogger("uvicorn.error").warning(
+            "Gemini request failed: %s", type(exc).__name__
+        )
         raise HTTPException(
             502, "Gemini не смогла вернуть ответ. Повторите запрос через минуту."
         ) from None
