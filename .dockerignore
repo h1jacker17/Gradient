@@ -5,6 +5,8 @@
 !handoff/
 !handoff/package*.json
 !handoff/index.html
+!handoff/public/
+!handoff/public/**
 !handoff/tsconfig.json
 !handoff/playwright.config.ts
 !handoff/src/

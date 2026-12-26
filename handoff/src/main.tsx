@@ -2,23 +2,22 @@ import { createRoot } from "react-dom/client";
 import { useState, useEffect } from "react";
 import {
   Plus,
-  Search,
+  MagnifyingGlass as Search,
   Sun,
   Moon,
-  Ellipsis,
-  Trash2,
+  DotsThree as Ellipsis,
+  Trash as Trash2,
   Pencil,
-  LibraryBig,
-  ChevronRight,
-  BookOpen,
+  Books as LibraryBig,
+  CaretRight as ChevronRight,
   ArrowLeft,
   HardDrive,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { books, persist } from "./files";
-import { Modal, Failure } from "./partials/UI";
+import { Modal, Failure, Brand } from "./partials/UI";
 import Workspace from "./pages/Workspace";
 import type { Book } from "./search";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/onest";
 import "./tokens.css";
 import "./styles.css";
 import "./study.css";
@@ -52,7 +51,9 @@ function App() {
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
   useEffect(() => {
-    document.title = (book?.title || "Библиотека") + " · Опора";
+    document.title = book
+      ? book.title + " · Опора"
+      : "Опора — учебное пространство";
   }, [book]);
   async function save(
     next: Book,
@@ -118,10 +119,7 @@ function App() {
     <>
       <header>
         <a href="#" className="logo" aria-label="Опора, в библиотеку">
-          <i>
-            <BookOpen />
-          </i>
-          Опора
+          <Brand full />
         </a>
         {book && (
           <>
@@ -173,20 +171,17 @@ function App() {
             </div>
             {list.length === 0 ? (
               <section className="welcome">
-                <div className="drawing" aria-hidden="true">
-                  <div className="sheet" />
-                  <div className="notebook">
-                    <BookOpen />
-                  </div>
-                  <i className="pencil" />
-                </div>
-                <h2>О чём будет первый блокнот?</h2>
+                <Brand />
+                <h2>От материалов до уверенного ответа</h2>
                 <p>
-                  Соберите материалы по одной теме, задайте вопрос и проверьте
-                  ответ по цитатам.
+                  Соберите лекции в блокнот. Задайте вопрос, сверьтесь с цитатой
+                  и проверьте себя на пробном экзамене.
                 </p>
                 <button
                   className="primary"
+                  disabled={
+                    !!error && !list.length && error.startsWith("Нет доступа")
+                  }
                   onClick={() => edit({ type: "create" })}
                 >
                   <Plus />
@@ -211,6 +206,12 @@ function App() {
                       </span>
                     </a>
                     <details
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          e.currentTarget.open = false;
+                          e.currentTarget.querySelector("summary")?.focus();
+                        }
+                      }}
                       onBlur={(e) => {
                         if (!e.currentTarget.contains(e.relatedTarget))
                           e.currentTarget.open = false;

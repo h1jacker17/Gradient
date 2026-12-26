@@ -27,15 +27,13 @@ test("студия, список вопросов и проверка экзам
   await button("Создать блокнот").click();
   await page.getByPlaceholder("Например, Ботаника").fill("Ботаника");
   await page.keyboard.press("Enter");
-  await page
-    .locator(".sources input[type=file]")
-    .setInputFiles({
-      name: "Лист.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from(
-        "Ксилема проводит воду от корней к листьям. Флоэма переносит сахара из листьев к другим органам. При фотосинтезе в световой фазе вода расщепляется и выделяется кислород. Хлорофилл поглощает свет. Устьица регулируют газообмен.",
-      ),
-    });
+  await page.locator(".sources input[type=file]").setInputFiles({
+    name: "Лист.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "Ксилема проводит воду от корней к листьям. Флоэма переносит сахара из листьев к другим органам. При фотосинтезе в световой фазе вода расщепляется и выделяется кислород. Хлорофилл поглощает свет. Устьица регулируют газообмен.",
+    ),
+  });
   await expect(page.locator(".source")).toHaveCount(1);
   await button("Заметки").click();
   await dialog.locator("textarea").fill("Повторить роль хлорофилла");
@@ -64,17 +62,17 @@ test("студия, список вопросов и проверка экзам
   await expect(dialog).toContainText("Результат");
   await page.keyboard.press("Escape");
   await button("Экзаменатор").click();
-  await dialog
-    .locator("input")
-    .setInputFiles({
-      name: "questions.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Какую функцию выполняет ксилема?"),
-    });
+  await dialog.locator("input[type=file]").setInputFiles({
+    name: "questions.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Какую функцию выполняет ксилема?"),
+  });
   await expect(dialog).toContainText("функцию");
   await button("Составить вопросы").click();
-  await result("dialog .option");
-  await expect.poll(() => dialog.locator(".option").count()).toBeGreaterThan(1);
+  await result("dialog textarea");
+  await expect(dialog).toContainText("Вопрос 1 из");
+  await page.keyboard.press("Escape");
+  await button("Экзаменатор").click();
   await button("Какую функцию выполняет ксилема?").click();
   await dialog.locator("textarea").fill("Она переносит сахара из листьев.");
   await button("Проверить ответ").click();

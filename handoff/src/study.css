@@ -53,3 +53,187 @@ dialog form textarea {
 dialog .actions {
   flex-wrap: wrap;
 }
+
+.wrap,
+.resultLine,
+.checkRow {
+  flex-wrap: wrap;
+}
+dialog h3 {
+  margin-top: var(--space);
+  margin-bottom: var(--pad);
+}
+dialog fieldset {
+  margin: var(--space) 0;
+  padding: var(--space);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+dialog label.checkRow,
+.resultLine {
+  display: flex;
+  align-items: center;
+  gap: var(--pad);
+  min-height: 40px;
+}
+.settings,
+.voice {
+  margin: var(--space) 0;
+}
+.settings .picker,
+.voice button,
+.wrap button:not(.primary),
+.daily button {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.voice [role="status"],
+.voice [role="alert"] {
+  color: var(--danger);
+}
+.voice input {
+  width: 100px;
+  vertical-align: middle;
+}
+.voice .row {
+  margin-top: var(--gap);
+}
+.map,
+.topicList {
+  max-height: 42vh;
+  overflow: auto;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: var(--space);
+  margin-top: var(--gap);
+}
+.map {
+  cursor: grab;
+  user-select: none;
+  overscroll-behavior: contain;
+}
+.map:active {
+  cursor: grabbing;
+}
+.map > div {
+  width: max-content;
+  min-width: 100%;
+}
+.map .branch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--large);
+  padding: var(--gap);
+}
+.branch h3 {
+  font-size: var(--label);
+  margin: var(--gap) 0;
+}
+.map h3 {
+  position: relative;
+  width: 178px;
+  padding: var(--pad);
+  border-radius: var(--radius);
+  background: var(--soft);
+  color: var(--accent);
+}
+.branch button {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  background: var(--surface);
+  gap: var(--space);
+  margin: var(--gap) 0;
+  border: 1px solid var(--line);
+  width: 100%;
+}
+.map button {
+  width: 320px;
+}
+.branch button small,
+.resultLine strong {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.branch button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.map .branch button:before,
+.map h3:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 17px;
+  border-top: 1px solid var(--secondary);
+}
+.map h3:after {
+  left: 100%;
+}
+.map .branch button:before {
+  right: 100%;
+}
+.map .branch button:not(:only-child):after {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: -6px;
+  bottom: -6px;
+  border-left: 1px solid var(--secondary);
+}
+.map .branch button:first-child:after {
+  top: 50%;
+}
+.map .branch button:last-child:after {
+  bottom: 50%;
+}
+.resultLine {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: var(--gap) 0;
+  margin-bottom: var(--gap);
+  font-size: var(--label);
+}
+.resultLine small {
+  display: block;
+}
+.schedule > .row {
+  margin: var(--space) 0;
+}
+.schedule textarea {
+  margin-top: var(--gap);
+}
+.daily input[type="date"] {
+  max-width: 155px;
+}
+.daily .checkRow {
+  flex: 1;
+  min-width: min(100%, 240px);
+  flex-wrap: nowrap;
+}
+.daily .checkRow:has(:checked) {
+  text-decoration: line-through;
+  color: var(--secondary);
+}
+.feedback h3 {
+  margin-top: 0;
+}
+@media (max-width: 520px) {
+  dialog {
+    padding: var(--space);
+  }
+  .branch button {
+    flex-wrap: wrap;
+    gap: var(--step);
+  }
+  .daily input[type="date"] {
+    max-width: 135px;
+  }
+  .daily .row {
+    flex-wrap: wrap;
+  }
+}

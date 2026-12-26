@@ -18,7 +18,9 @@ from pydantic import (
 Passage = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1600)
 ]
-Mode = Literal["ask", "summary", "cards", "quiz", "exam", "grade", "teach"]
+Mode = Literal[
+    "ask", "summary", "cards", "quiz", "exam", "grade", "teach", "map", "defense"
+]
 
 
 class Query(BaseModel):
@@ -26,6 +28,8 @@ class Query(BaseModel):
     mode: Mode
     question: str = Field(max_length=1500)
     answer: str = Field(default="", max_length=2800)
+    count: int | None = Field(default=None, ge=1, le=5)
+    difficulty: Literal["Базовый", "Углублённый"] | None = None
     passages: list[Passage] = Field(min_length=1, max_length=10)
 
     @model_validator(mode="after")
@@ -44,7 +48,9 @@ TASKS = {
     "cards": "Составь 3–6 разных карточек, если материала достаточно. В title короткий вопрос, в text точный ответ.",
     "quiz": "Составь до 4 разных заданий. В title вопрос, options — четыре разных правдоподобных варианта, correct — индекс верного с нуля, text — объяснение. Варьируй позицию ответа.",
     "exam": "Составь до 5 разных экзаменационных вопросов по существенным темам. В title вопрос, в text эталонный ответ.",
-    "grade": "Проверь ответ студента на вопрос. В title кратко назови тему. В text поясни, что верно, что ошибочно или упущено, как исправить и что повторить. verdict — верно, частично или повторить. В followup один уточняющий вопрос, на который есть ответ в материале.",
+    "map": "Выдели до 8 разных конкретных подтем. В group напиши объединяющую тему, в title название подтемы до 55 символов, в text кратко объясни её и связь с темой. Используй одну и ту же группу для родственных понятий. Каждую связь обоснуй выдержкой. Не добавляй неподтверждённых связей.",
+    "defense": "Проведи защиту проекта. Задай разные вопросы комиссии про выбор метода, аргументы, результаты или ограничения, подтверждаемые материалами. В title обязательно прямая вопросительная фраза со знаком вопроса, в text критерии ответа. Не приписывай проекту отсутствующие свойства.",
+    "grade": "Проверь ответ студента на вопрос. В title кратко назови тему. В text поясни, что верно, что ошибочно или упущено, как исправить и что повторить. verdict — верно, частично или повторить. В strengths перечисли верные положения, в gaps ошибки и пропуски, в advice рекомендацию. Если таких положений или ошибок нет, напиши об этом. В followup задай один уточняющий вопрос, ответ на который целиком содержится в quote этого же пункта. Не спрашивай о других фактах. В followup_quote скопируй точную фразу с ответом на него из той же выдержки.",
 }
 
 SYSTEM = """Ты помогаешь студенту учиться. Вход — JSON с вопросом, ответом студента и нумерованными выдержками.
@@ -52,6 +58,7 @@ SYSTEM = """Ты помогаешь студенту учиться. Вход �
 Пиши по-русски, только по содержанию выдержек. Проверяй предпосылки вопроса.
 Без прямого обоснования или если сведений нет, верни items: []. Не додумывай факты.
 Каждый пункт должен опираться на одну выдержку. В source её номер с 1, в quote скопируй ДОСЛОВНО непрерывное предложение или значимую фразу (до 280 символов). Не цитируй в остальных полях. Не пиши ссылки, номера страниц и файлов.
+Если задана тема или выделенный текст, сосредоточься на нём, проверяя факты по выдержкам. Учитывай уровень сложности и число вопросов, если заданы.
 Для text допустим Markdown, код и математика в $...$. Поля title, options и followup — простой текст.
 """
 
@@ -64,14 +71,19 @@ class Item(BaseModel):
     options: list[str] | None = None
     correct: int | None = None
     verdict: Literal["верно", "частично", "повторить"] | None = None
-    followup: str | None = None
+    followup: str | None = Field(default=None, max_length=1500)
+    followup_quote: str | None = Field(default=None, max_length=600)
+    group: str | None = Field(default=None, max_length=120)
+    strengths: str | None = Field(default=None, max_length=900)
+    gaps: str | None = Field(default=None, max_length=900)
+    advice: str | None = Field(default=None, max_length=900)
 
 
 class Result(BaseModel):
     items: list[Item] = Field(max_length=8)
 
 
-def schema(mode: Mode):
+def schema(mode: Mode, count: int | None = None):
     fields = {k: {"type": "string"} for k in ("title", "text", "quote")}
     fields["source"] = {"type": "integer"}
     if mode == "quiz":
@@ -84,10 +96,16 @@ def schema(mode: Mode):
             },
             correct={"type": "integer", "minimum": 0, "maximum": 3},
         )
+    if mode == "map":
+        fields["group"] = {"type": "string"}
     if mode == "grade":
         fields.update(
+            strengths={"type": "string"},
+            gaps={"type": "string"},
+            advice={"type": "string"},
             verdict={"type": "string", "enum": ["верно", "частично", "повторить"]},
             followup={"type": "string"},
+            followup_quote={"type": "string"},
         )
     item = {"type": "object", "properties": fields, "required": list(fields)}
     return {
@@ -95,7 +113,7 @@ def schema(mode: Mode):
         "properties": {
             "items": {
                 "type": "array",
-                "maxItems": 1 if mode == "grade" else 8,
+                "maxItems": 1 if mode == "grade" else count or 8,
                 "items": item,
             }
         },
@@ -126,15 +144,35 @@ def verified(raw: str, query: Query):
             or item.correct not in range(4)
         ):
             continue
-        if query.mode == "grade" and (not item.followup or not item.verdict):
+        if not item.text.strip() or (
+            query.mode == "map" and not (item.group or "").strip()
+        ):
             continue
+        if query.mode == "grade" and not all(
+            (s or "").strip()
+            for s in (
+                item.followup,
+                item.verdict,
+                item.strengths,
+                item.gaps,
+                item.advice,
+            )
+        ):
+            continue
+        if query.mode == "grade":
+            supporting = normalize(item.followup_quote or "")
+            if len(supporting) < 8 or supporting not in passage:
+                item.followup = None
+            item.followup_quote = None
+        if query.mode in {"exam", "defense"} and not item.title.strip().endswith("?"):
+            item.title = f"Как вы объясните тему «{item.title.strip()}»?"
         item.quote = quote
         valid.append(item.model_dump(exclude_none=True))
     if result.items and not valid:
         raise HTTPException(
             502, "Не удалось подтвердить цитаты. Уточните вопрос или повторите запрос."
         )
-    return {"items": valid}
+    return {"items": valid[: 1 if query.mode == "grade" else query.count or 8]}
 
 
 async def generate(query: Query):
@@ -145,6 +183,8 @@ async def generate(query: Query):
     data = {
         "question": query.question,
         "student": query.answer,
+        "count": query.count,
+        "difficulty": query.difficulty,
         "sources": dict(enumerate(query.passages, 1)),
     }
     body = {
@@ -152,7 +192,7 @@ async def generate(query: Query):
         "contents": [{"parts": [{"text": json.dumps(data, ensure_ascii=False)}]}],
         "generationConfig": {
             "responseMimeType": "application/json",
-            "responseJsonSchema": schema(query.mode),
+            "responseJsonSchema": schema(query.mode, query.count),
             "maxOutputTokens": 4200,
         },
     }

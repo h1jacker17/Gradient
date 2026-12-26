@@ -13,6 +13,7 @@ __pycache__/
 *.pyc
 node_modules/
 dist/
+dist-v2/
 coverage/
 playwright-report/
 test-results/
@@ -34,6 +35,13 @@ documents/
 !design/practice-1/slides.pdf
 !design/practice-1/slides.pptx
 !handoff/report.docx
+!handoff/report.pdf
+!design/practice-*/report.pdf
+!design/practice-3/botany.pdf
+!presentation/Gradient_Опора_Защита.pptx
+!presentation/Gradient_Опора_Защита.pdf
+/presentation/Речь_Роман_Иван.docx
+/presentation/Сценарий_демонстрации.md
 lec*.pdf
 Пример отчета*.md
 Thumbs.db
